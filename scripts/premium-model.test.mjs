@@ -4,6 +4,7 @@ import {
   parseAccountQuery,
   providerCheckoutUrl,
   availablePlans,
+  isPremiumCatalog,
 } from "../lib/premium-model.ts";
 
 test("checkout return trusts only the local UUID for a server status lookup", () => {
@@ -29,6 +30,23 @@ test("checkout redirects only to HTTPS lava.top without user info or a custom po
     "//lava.top/checkout",
     "javascript:alert(1)",
   ]) assert.equal(providerCheckoutUrl(url), null);
+});
+
+test("catalog validation rejects malformed responses", () => {
+  const catalog = {
+    plans: [{ id: "monthly", price_minor: 500, currency: "USD" }],
+    founders_sold: 0,
+    checkout_enabled: true,
+  };
+  assert.equal(isPremiumCatalog(catalog), true);
+  for (const invalid of [
+    null,
+    {},
+    { ...catalog, plans: "monthly" },
+    { ...catalog, founders_sold: -1 },
+    { ...catalog, founders_sold: 1.5 },
+    { ...catalog, checkout_enabled: "yes" },
+  ]) assert.equal(isPremiumCatalog(invalid), false);
 });
 
 test("catalog sets displayed USD prices and removes Lifetime when unavailable", () => {

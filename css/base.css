@@ -42,7 +42,10 @@ body {
    stack: zero per-frame cost, no filters, no animations, one background paint. */
 html[data-no-blur] .glass-card,
 html[data-no-blur] .modal-overlay,
-html[data-no-blur] .modal {
+html[data-no-blur] .modal,
+html[data-no-blur] .mobile-menu,
+html[data-no-blur] .mobile-nav-toggle,
+html[data-no-blur] .hero-download {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }

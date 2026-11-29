@@ -126,14 +126,23 @@ export function ModalSystem() {
             <h3 className="modal-title" id="download-modal-title">Choose Your Platform</h3>
             <div className="download-os-grid">
               {[
-                ["android", <Smartphone key="a" />, "Android"],
-                ["ios", <Smartphone key="i" />, "iOS"],
-                ["windows", <Grid2X2 key="w" />, "Windows"],
-                ["linux", <Image key="l" src="/sources/linux.png" alt="" width={28} height={28} />, "Linux"],
-                ["macos", <AppleIcon key="m" />, "macOS"],
-              ].map(([id, icon, label]) => (
-                <button key={String(id)} className={`selectable-btn download-os-btn${selected === id ? " selected" : ""}`} type="button" onClick={() => flashSelected(String(id))}>
-                  {icon}<span>{label}</span>
+                { id: "android", icon: <Smartphone />, label: "Android", available: true },
+                { id: "ios", icon: <Smartphone />, label: "iOS", available: false },
+                { id: "windows", icon: <Grid2X2 />, label: "Windows", available: true },
+                { id: "linux", icon: <Image src="/sources/linux.png" alt="" width={28} height={28} />, label: "Linux", available: false },
+                { id: "macos", icon: <AppleIcon />, label: "macOS", available: false },
+              ].map(({ id, icon, label, available }) => (
+                <button
+                  key={id}
+                  className={`selectable-btn download-os-btn${selected === id ? " selected" : ""}`}
+                  type="button"
+                  disabled={!available}
+                  aria-label={available ? label : `${label}, soon`}
+                  onClick={() => flashSelected(id)}
+                >
+                  {icon}
+                  <span>{label}</span>
+                  {!available && <small className="download-os-status">Soon</small>}
                 </button>
               ))}
             </div>

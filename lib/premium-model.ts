@@ -14,6 +14,15 @@ export interface PremiumCatalog {
   checkout_enabled: boolean;
 }
 
+export function isPremiumCatalog(value: unknown): value is PremiumCatalog {
+  if (typeof value !== "object" || value === null) return false;
+  const catalog = value as Record<string, unknown>;
+  return Array.isArray(catalog.plans)
+    && Number.isSafeInteger(catalog.founders_sold)
+    && (catalog.founders_sold as number) >= 0
+    && typeof catalog.checkout_enabled === "boolean";
+}
+
 export type CheckoutState = "creating" | "open" | "unknown" | "paid" | "closed";
 
 export interface Subscription {

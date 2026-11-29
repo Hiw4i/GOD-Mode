@@ -257,7 +257,7 @@ export function MotionRuntime() {
         });
       }
 
-      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".nav-right a"));
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".nav-right a, .mobile-menu [data-section-nav]"));
       const navLogo = document.querySelector<HTMLElement>(".nav-logo");
       const pageSections = Array.from(document.querySelectorAll<HTMLElement>("section[id]"));
       let sectionStarts: number[] = [];
@@ -275,7 +275,14 @@ export function MotionRuntime() {
         });
         if (!current || current.id === activeSectionId) return;
         activeSectionId = current.id;
-        navLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${current.id}`));
+        navLinks.forEach((link) => {
+          const active = link.hash === `#${current.id}`;
+          link.classList.toggle("active", active);
+          if (link.hasAttribute("data-section-nav")) {
+            if (active) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          }
+        });
         navLogo?.classList.toggle("scrolled", current.id !== "hero");
       };
       const scheduleActiveNavUpdate = () => {

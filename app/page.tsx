@@ -1,12 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Download, ExternalLink, Gem, Grid2X2, LayoutDashboard, ListOrdered, Smartphone } from "lucide-react";
+import { Download, ExternalLink, Gem, Grid2X2, LayoutDashboard, ListOrdered } from "lucide-react";
 import { AmbientPlayer } from "@/components/ambient-player";
 import { CruelStopwatch } from "@/components/cruel-stopwatch";
 import { DownloadPlanSelector } from "@/components/download-plan-selector";
 import { ModalSystem } from "@/components/modal-system";
+import { MobileNav } from "@/components/mobile-nav";
 import { MotionRuntime } from "@/components/motion-runtime";
 import { ambientTracks, features, freeDownloadPlan, supportMethods } from "@/lib/content";
+import { requestPremium } from "@/lib/premium-api";
+import { isPremiumCatalog, type PremiumCatalog } from "@/lib/premium-model";
 import { APP_VERSION_LABEL } from "@/lib/version";
 import { variantSrcSet, type ResponsiveImageVariant } from "@/lib/responsive-images";
 import imageAssets from "@/lib/generated-image-assets.json";
@@ -48,14 +51,6 @@ function ResponsivePicture({
   );
 }
 
-function AppleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" stroke="none" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
-    </svg>
-  );
-}
-
 function FloatingFeatureIcons() {
   return (
     <div className="floating-icons" aria-hidden="true">
@@ -66,7 +61,20 @@ function FloatingFeatureIcons() {
   );
 }
 
-export default function HomePage() {
+// The catalog is baked into the static page so Premium offers are already
+// visible on first paint; the browser only revalidates them in the background.
+async function loadPremiumCatalog(): Promise<PremiumCatalog | null> {
+  try {
+    const result = await requestPremium("catalog", { cache: "auto" });
+    return isPremiumCatalog(result) ? result : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function HomePage() {
+  const initialCatalog = await loadPremiumCatalog();
+
   return (
     <>
       <nav aria-label="Primary navigation">
@@ -77,6 +85,7 @@ export default function HomePage() {
           <a href="#download"><Download className="nav-icon" /><span className="nav-label">Download</span></a>
           <a href="#support"><Gem className="nav-icon" /><span className="nav-label">Support</span></a>
         </div>
+        <MobileNav />
       </nav>
 
       <main>
@@ -95,6 +104,10 @@ export default function HomePage() {
               fetchPriority="high"
             />
           </div>
+          <a href="#download" className="btn btn-outline hero-download">
+            <Download aria-hidden="true" />
+            Download
+          </a>
         </section>
 
         <section className="focus-intro" id="focus-intro" aria-labelledby="focus-intro-title" data-motion-scene="focus-intro" data-motion-near>
@@ -125,12 +138,10 @@ export default function HomePage() {
             </ol>
 
             <div className="focus-intro-footer">
-              <div className="focus-intro-platforms" aria-label="Available platforms">
+              <div className="focus-intro-platforms" aria-label="Platforms">
                 <span><Grid2X2 />Windows</span>
-                <span><AppleIcon />macOS</span>
-                <span><Image src="/sources/linux.png" alt="" width={16} height={16} />Linux</span>
-                <span><Smartphone />iOS</span>
                 <span><Image src="/sources/android.png" alt="" width={16} height={16} />Android</span>
+                <span className="platforms-soon">macOS, Linux &amp; iOS soon</span>
               </div>
               <a className="focus-intro-download" href="#download">Download GOD Mode <span aria-hidden="true">→</span></a>
             </div>
@@ -201,7 +212,7 @@ export default function HomePage() {
             />
           </div>
           <div className="download-content">
-            <DownloadPlanSelector freePlan={freeDownloadPlan} />
+            <DownloadPlanSelector freePlan={freeDownloadPlan} initialCatalog={initialCatalog} />
           </div>
         </section>
 
@@ -227,11 +238,10 @@ export default function HomePage() {
               ))}
             </div>
           </div>
+          <Link className="support-version support-version--legal" href="/privacy/">Privacy policy</Link>
           <a className="support-version" href="/version.json" aria-label={`GOD Mode build information, ${APP_VERSION_LABEL}`}>{APP_VERSION_LABEL}</a>
         </section>
       </main>
-
-      <footer className="site-legal"><Link href="/privacy/">Privacy policy</Link></footer>
 
       <ModalSystem />
       <MotionRuntime />

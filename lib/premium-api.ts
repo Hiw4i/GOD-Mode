@@ -34,14 +34,16 @@ export class PremiumRequestError extends Error {
 
 export async function requestPremium<Action extends keyof Requests>(
   action: Action,
-  { input, token, signal }: { input?: Requests[Action]["input"]; token?: string; signal?: AbortSignal } = {},
+  {
+    input, token, signal, cache = "no-store",
+  }: { input?: Requests[Action]["input"]; token?: string; signal?: AbortSignal; cache?: RequestCache | "auto" } = {},
 ): Promise<Requests[Action]["output"]> {
   const config = premiumConfig();
   if (!config) throw new PremiumRequestError("not_configured");
   const timeout = AbortSignal.timeout(15_000);
   const response = await fetch(`${config.origin}/functions/v1/premium`, {
     method: "POST",
-    cache: "no-store",
+    ...(cache === "auto" ? {} : { cache }),
     headers: {
       "Content-Type": "application/json",
       apikey: config.key,

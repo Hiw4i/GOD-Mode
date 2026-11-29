@@ -42,8 +42,8 @@ export const features: Feature[] = [
   },
   {
     id: "best-ux",
-    title: "Make It Yours",
-    description: "Choose a theme and clock font, adjust stopwatch opacity, and set the pace of animations.",
+    title: "The Best UX/UI",
+    description: "Aesthetic excellence is the heart of GOD Mode. Every detail is crafted to perfection.",
     kind: "standard",
     align: "right",
     delay: 2,
@@ -52,7 +52,7 @@ export const features: Feature[] = [
   {
     id: "statistics",
     title: "Real Statistics",
-    description: "See where your focus time goes with a session calendar, time by task, and Focus Quality charts.",
+    description: "Know yourself. Find out your real productivity. Every second tracked. Every distraction counted.",
     kind: "standard",
     delay: 2,
     speed: 1.16,

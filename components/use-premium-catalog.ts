@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { requestPremium } from "@/lib/premium-api";
-import type { PremiumCatalog } from "@/lib/premium-model";
+import { isPremiumCatalog, type PremiumCatalog } from "@/lib/premium-model";
 
-export function usePremiumCatalog() {
-  const [catalog, setCatalog] = useState<PremiumCatalog | null>(null);
-  const [loaded, setLoaded] = useState(false);
+export function usePremiumCatalog(initialCatalog: PremiumCatalog | null = null) {
+  const [catalog, setCatalog] = useState<PremiumCatalog | null>(initialCatalog);
+  const [loaded, setLoaded] = useState(initialCatalog !== null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -17,15 +17,11 @@ export function usePremiumCatalog() {
       pending = true;
       try {
         const result = await requestPremium("catalog", { signal: controller.signal });
-        if (!Array.isArray(result.plans)
-          || !Number.isSafeInteger(result.founders_sold)
-          || result.founders_sold < 0
-          || typeof result.checkout_enabled !== "boolean") {
-          throw new Error("Invalid Premium catalog");
-        }
+        if (!isPremiumCatalog(result)) throw new Error("Invalid Premium catalog");
         if (!controller.signal.aborted) setCatalog(result);
       } catch {
-        if (!controller.signal.aborted) setCatalog(null);
+        // Keep the last known-good catalog (including the one baked into the
+        // page) when a background refresh fails.
       } finally {
         pending = false;
         if (!controller.signal.aborted) setLoaded(true);

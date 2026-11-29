@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import type { DownloadPlan } from "@/lib/content";
+import type { PremiumCatalog } from "@/lib/premium-model";
 import { PremiumPlanCard } from "./premium-plan-card";
 import { usePremiumCatalog } from "./use-premium-catalog";
 
-export function DownloadPlanSelector({ freePlan }: { freePlan: DownloadPlan }) {
-  const { catalog, loaded } = usePremiumCatalog();
+export function DownloadPlanSelector({ freePlan, initialCatalog }: { freePlan: DownloadPlan; initialCatalog: PremiumCatalog | null }) {
+  const { catalog } = usePremiumCatalog(initialCatalog);
 
   return (
     <div className="download-plan-selector">
@@ -53,7 +54,7 @@ export function DownloadPlanSelector({ freePlan }: { freePlan: DownloadPlan }) {
         ) : (
           <article className="download-card glass-card download-card--premium">
             <h3 className="download-card-title">Premium</h3>
-            <p className="premium-note" role="status">{loaded ? "Plans are currently unavailable." : "Loading plans…"}</p>
+            <p className="premium-note" role="status">Plans are currently unavailable.</p>
             <Link href="/account/" className="premium-account-link">Manage your account</Link>
           </article>
         )}
