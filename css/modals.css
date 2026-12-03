@@ -92,6 +92,7 @@
 .modal-address.copied {
     border-color: #16a34a;
     color: #16a34a;
+    box-shadow: 0 0 0 1px rgba(22,163,74,0.35), 0 0 18px rgba(22,163,74,0.12);
 }
 
 /* Download OS Modal */

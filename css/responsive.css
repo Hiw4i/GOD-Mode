@@ -498,8 +498,9 @@
     .support-version {
         right: max(1rem, env(safe-area-inset-right));
         bottom: max(1rem, env(safe-area-inset-bottom));
-        color: rgba(234,234,234,0.42);
     }
+
+    .support-version:not(.support-version--legal) { color: var(--bg); }
 
     .support-version--legal {
         left: max(1rem, env(safe-area-inset-left));

@@ -223,7 +223,7 @@ nav::before {
 
 .focus-intro-steps h3 {
     color: var(--text);
-    font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+    font-size: clamp(1.2rem, 1.85vw, 1.6rem);
     font-weight: 600;
     line-height: 1.12;
     letter-spacing: -0.025em;
@@ -292,7 +292,7 @@ nav::before {
 }
 
 .focus-intro-download:hover { color: #fff; }
-.focus-intro-download span { color: var(--accent); margin-left: 0.25rem; transition: margin-left 0.3s ease; }
+.focus-intro-download span { margin-left: 0.25rem; transition: margin-left 0.3s ease; }
 .focus-intro-download:hover span { margin-left: 0.5rem; }
 
 /* ===== HOW IT WORKS (FEATURES) ===== */

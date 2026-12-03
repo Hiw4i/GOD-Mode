@@ -25,11 +25,12 @@ export function ModalSystem() {
   const [open, setOpen] = useState<ModalId | null>(null);
   const [visible, setVisible] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState<number | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const showModal = (id: ModalId) => {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
@@ -78,6 +79,7 @@ export function ModalSystem() {
   useEffect(() => () => {
     if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);
 
   const flashSelected = (value: string) => {
@@ -85,10 +87,34 @@ export function ModalSystem() {
     window.setTimeout(() => setSelected((current) => current === value ? null : current), 2000);
   };
 
-  const copy = async (value: string) => {
-    await navigator.clipboard.writeText(value);
-    setCopied(value);
-    window.setTimeout(() => setCopied((current) => current === value ? null : current), 2000);
+  const copy = async (value: string, index: number) => {
+    let copiedOk = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      copiedOk = true;
+    } catch {
+      // Clipboard access can be denied; fall back to the legacy copy path.
+      try {
+        const input = document.createElement("textarea");
+        input.value = value;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        copiedOk = document.execCommand("copy");
+        input.remove();
+      } catch {
+        copiedOk = false;
+      }
+    }
+    if (!copiedOk) return;
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    setCopied(index);
+    copyTimerRef.current = window.setTimeout(
+      () => setCopied((current) => current === index ? null : current),
+      2000,
+    );
   };
 
   if (!open) return null;
@@ -101,18 +127,18 @@ export function ModalSystem() {
         {open === "crypto" && (
           <>
             <h3 className="modal-title" id="crypto-modal-title">Crypto Addresses</h3>
-            {addresses.map(([label, address]) => (
+            {addresses.map(([label, address], index) => (
               <div className="modal-item" key={label}>
                 <span className="modal-label">{label}</span>
                 <code
-                  className={`modal-address${copied === address ? " copied" : ""}`}
+                  className={`modal-address${copied === index ? " copied" : ""}`}
                   role="button"
                   tabIndex={0}
-                  onClick={() => copy(address)}
+                  onClick={() => void copy(address, index)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      void copy(address);
+                      void copy(address, index);
                     }
                   }}
                 >{address}</code>
