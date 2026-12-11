@@ -594,7 +594,7 @@
     .hero { min-height: 100svh; }
     .hero-label { font-size: 0.5rem; letter-spacing: 3px; margin-bottom: 1rem; }
     .hero-download {
-        bottom: max(2rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+        bottom: max(2.75rem, calc(env(safe-area-inset-bottom) + 1.5rem));
         padding: 0.75rem 1.35rem;
         font-size: 0.6rem;
     }
