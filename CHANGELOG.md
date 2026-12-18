@@ -4,6 +4,15 @@ All notable changes to GOD Mode are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and the structure from
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-19
+
+### Changed
+
+- Rebuilt the landing page around animated scenes for focus, blocking, routines, statistics, and progression, with a static layout for reduced motion.
+- Updated the Level Up illustration with a stack featuring GOD Mode trophies.
+- Redesigned the account, privacy, and 404 pages. Refreshed the Premium purchase and email sign-in flows.
+- Removed the ambient player from the website.
+
 ## [0.6.6] - 2026-11-23
 
 ### Changed

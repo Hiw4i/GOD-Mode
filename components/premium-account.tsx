@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { RefreshCw } from "lucide-react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
@@ -18,25 +17,9 @@ import {
   type PremiumCatalog,
   type Subscription,
 } from "@/lib/premium-model";
+import { premiumFeatures } from "@/lib/content";
 import { AccountSignIn, oauthReturnIntent } from "./account-sign-in";
-import { PremiumPlanCard } from "./premium-plan-card";
 import { usePremiumCatalog } from "./use-premium-catalog";
-
-const statusLabels: Record<Subscription["status"], string> = {
-  free: "Free",
-  active: "Active",
-  cancelled: "Renewal cancelled",
-  past_due: "Payment past due",
-  expired: "Expired",
-  revoked: "Access revoked",
-};
-
-const checkoutLabels: Record<Exclude<CheckoutState, "open">, string> = {
-  creating: "Preparing your checkout…",
-  unknown: "We’re checking your payment with lava.top. Please wait before paying again.",
-  paid: "Payment confirmed. Sign in to GOD Mode with this same account to use Premium.",
-  closed: "Checkout closed. Choose a plan if you’d like to try again.",
-};
 
 const requestErrors: Record<string, string> = {
   unauthorized: "Your session ended. Sign in again to continue.",
@@ -79,6 +62,13 @@ function hasCurrentAccess(subscription: Subscription) {
       && Date.parse(subscription.access_until) > Date.now());
 }
 
+const TICKS = Array.from({ length: 60 }, (_, i) => {
+  const a = (i / 60) * Math.PI * 2;
+  const r1 = 95;
+  const r2 = i % 5 ? 97.5 : 99.5;
+  return { x1: 100 + Math.cos(a) * r1, y1: 100 + Math.sin(a) * r1, x2: 100 + Math.cos(a) * r2, y2: 100 + Math.sin(a) * r2 };
+});
+
 export function PremiumAccount() {
   const search = useSearchParams();
   const { checkoutId, plan } = parseAccountQuery(search.toString());
@@ -86,6 +76,8 @@ export function PremiumAccount() {
   const { catalog, loaded } = usePremiumCatalog();
 
   useEffect(() => {
+    const rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    if (!rm) document.documentElement.classList.add("fx");
     let mounted = true;
     const callback = new URLSearchParams(window.location.search);
     const auth = getBrowserAuth();
@@ -130,15 +122,62 @@ export function PremiumAccount() {
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
+  // cursor follower
+  useEffect(() => {
+    const rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const cursor = document.querySelector(".cur") as HTMLElement | null;
+    const dot = document.querySelector(".cur-dot") as HTMLElement | null;
+    if (rm || !cursor || !dot) return;
+    if (!matchMedia("(pointer:fine)").matches) return;
+    let X = -100, Y = -100, cX = -100, cY = -100;
+    const onMove = (e: PointerEvent) => { X = e.clientX; Y = e.clientY; };
+    const onOver = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      cursor.classList.toggle("big", !!t?.closest("a,button,.tab"));
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerover", onOver);
+    let raf = 0;
+    const loop = () => {
+      cX += (X - cX) * 0.22;
+      cY += (Y - cY) * 0.22;
+      cursor.style.transform = `translate(${cX}px,${cY}px)`;
+      dot.style.transform = `translate(${X}px,${Y}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerover", onOver);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   if (!authState) return <p role="status" className="account-muted">Loading your account…</p>;
 
   if (authState.session) {
-    return <SignedInAccount key={authState.session.user.id} session={authState.session} checkoutId={checkoutId} plan={plan} catalog={catalog} catalogLoaded={loaded} />;
+    return (
+      <SignedInAccount
+        key={authState.session.user.id}
+        session={authState.session}
+        checkoutId={checkoutId}
+        plan={plan}
+        catalog={catalog}
+        catalogLoaded={loaded}
+      />
+    );
   }
 
   const selected = availablePlans(catalog).find((item) => item.id === plan);
   return (
-    <section className="account-auth" aria-labelledby="account-title">
+    <section className="view signin" id="vOut" aria-labelledby="account-title">
+      <h1 id="account-title" aria-label="Account">
+        {"Account".split("").map((c, i) => (
+          <span key={i} className="l" aria-hidden="true" style={{ "--i": i } as CSSProperties}>
+            <i>{c}</i>
+          </span>
+        ))}
+      </h1>
       {selected && <p className="account-selection">Premium {selected.name} · {selected.price} {selected.period}</p>}
       {plan === "lifetime" && loaded && catalog && !selected && <p>Founders Edition is sold out.</p>}
       {authState.error && <p role="alert" className="account-error">{authState.error}</p>}
@@ -166,12 +205,29 @@ function SignedInAccount({
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [code, setCode] = useState("");
   const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
+  const [tier, setTier] = useState<"month" | "year" | "lifetime">("year");
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoMsg, setPromoMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  useEffect(() => {
+    const place = () => {
+      const ind = document.getElementById("ind");
+      const btn = document.querySelector(`.tab[data-t="${tier}"]`) as HTMLElement | null;
+      if (!ind || !btn || !btn.offsetWidth) return;
+      ind.classList.remove("nt");
+      ind.style.width = btn.offsetWidth + "px";
+      ind.style.transform = `translateX(${btn.offsetLeft}px)`;
+    };
+    const t = window.setTimeout(place, 50);
+    window.addEventListener("resize", place);
+    return () => { window.clearTimeout(t); window.removeEventListener("resize", place); };
+  }, [tier, catalogLoaded]);
   const token = session.access_token;
   const current = snapshot?.checkoutId === checkoutId ? snapshot : null;
   const subscription = current?.value;
   const pending = isPending(subscription?.checkout_state);
   const foundersSoldOut = plan === "lifetime" && catalog && !availablePlans(catalog).some((item) => item.id === plan);
-  const canPurchase = subscription && !pending && !hasCurrentAccess(subscription) && !subscription.can_cancel;
+  const canPurchase = !!subscription && !pending && !hasCurrentAccess(subscription) && !subscription.can_cancel;
   const resumeUrl = subscription?.checkout_state === "open" ? providerCheckoutUrl(subscription.checkout_url) : null;
 
   useEffect(() => {
@@ -251,142 +307,250 @@ function SignedInAccount({
         if (error) throw error;
         return;
       }
-      const value = action === "cancel"
-        ? await requestPremium("cancel", { token })
-        : await requestPremium("redeem", { input: { code: code.trim() }, token });
-      setSnapshot({ checkoutId, value });
-      setConfirmCancel(false);
-      if (action === "redeem") setCode("");
-      const message = action === "redeem" ? "Promo code applied."
-        : value.can_cancel ? "Cancellation requested. Refresh your status to confirm."
-        : "Automatic renewal cancelled.";
-      setFeedback({ error: false, message });
+      if (action === "redeem") {
+        const value = await requestPremium("redeem", { input: { code: code.trim() }, token });
+        setSnapshot({ checkoutId, value });
+        setConfirmCancel(false);
+        setCode("");
+        setPromoMsg({ text: "Promo applied.", ok: true });
+      } else {
+        const value = await requestPremium("cancel", { token });
+        setSnapshot({ checkoutId, value });
+        setConfirmCancel(false);
+        setFeedback({ error: false, message: value.can_cancel ? "Cancellation requested. Refresh your status to confirm." : "Automatic renewal cancelled." });
+      }
     } catch (error) {
-      setFeedback({ error: true, message: errorMessage(error, "Could not complete this request. Try again.") });
+      if (action === "redeem") {
+        setPromoMsg({ text: errorMessage(error, "This code isn’t valid."), ok: false });
+      } else {
+        setFeedback({ error: true, message: errorMessage(error, "Could not complete this request. Try again.") });
+      }
     } finally {
       setBusy(false);
     }
   }
 
+  const sub = subscription;
+  const gaugeStatus = hasCurrentAccess(sub ?? { status: "free", plan: null, access_until: null, next_charge_at: null, can_cancel: false })
+    ? "active"
+    : (sub?.status === "expired" || sub?.status === "revoked" || sub?.status === "past_due")
+      ? "expired"
+      : "free";
+  const pupR = gaugeStatus === "active" ? 11 : gaugeStatus === "expired" ? 7 : 8;
+
+  const tierPlanId: PlanId = tier === "month" ? "monthly" : tier === "year" ? "yearly" : "lifetime";
+  const plans = availablePlans(catalog);
+  const selectedPlan = plans.find((p) => p.id === tierPlanId) ?? plans.find((p) => p.id === "yearly") ?? plans[0];
+  const monthly = plans.find((p) => p.id === "monthly");
+  const savings = monthly && selectedPlan && selectedPlan.id !== "monthly"
+    ? Math.floor(100 * (1 - selectedPlan.price_minor / (12 * monthly.price_minor)))
+    : 0;
+  const foundersSold = Math.min(100, Math.max(0, catalog?.founders_sold ?? 0));
+  const isLifetime = tier === "lifetime";
+
+  const untilText = sub
+    ? (sub.access_until
+        ? `${sub.status === "expired" ? "Ended" : "Access until"} ${formatDate(sub.access_until)}`
+        : sub.next_charge_at
+          ? `Next charge ${formatDate(sub.next_charge_at)}`
+          : (sub.status === "free" ? "No subscription yet" : ""))
+    : "Checking your subscription…";
+
   return (
     <>
-      <section className="account-panel glass-card" aria-labelledby="subscription-title">
-        <div className="account-row">
-          <div>
-            <h2 id="subscription-title">Subscription</h2>
-            {session.user.email && <p className="account-muted account-email">{session.user.email}</p>}
+      <section className="view acct" id="vIn" aria-label="Subscription">
+        <div className="me">
+          <div className="gauge" data-s={gaugeStatus} aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <g>
+                {TICKS.map((t, i) => (
+                  <line key={i} className="tick" x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />
+                ))}
+              </g>
+              <circle className="trk" cx={100} cy={100} r={86} />
+              <circle
+                className="arc drawn"
+                id="arc"
+                cx={100}
+                cy={100}
+                r={86}
+                pathLength={1}
+                style={gaugeStatus === "expired" ? { strokeDasharray: ".2 .05" } : undefined}
+              />
+              <circle className="pup" id="pup" cx={100} cy={100} r={pupR} />
+            </svg>
           </div>
-          <button
-            className="account-refresh-button"
-            type="button"
-            aria-label="Refresh status"
-            title="Refresh status"
-            disabled={busy}
-            onClick={() => setRefresh((value) => value + 1)}
-          >
-            <RefreshCw size={18} aria-hidden="true" />
-          </button>
+          <div className="who">
+            <p className="plan">{planName(sub?.plan ?? null)}</p>
+            <span className="chip" data-s={gaugeStatus}>
+              <i />
+              <span id="chipT">{gaugeStatus === "active" ? "Active" : gaugeStatus === "expired" ? "Expired" : "Free"}</span>
+            </span>
+            <div className="facts">
+              <span className="mut" id="until">{untilText}</span>
+              <span className="mail" id="mail">{session.user.email}</span>
+            </div>
+          </div>
+          <div className="tools">
+            <button
+              className="rf"
+              type="button"
+              aria-label="Refresh subscription"
+              title="Refresh status"
+              disabled={busy}
+              onClick={() => setRefresh((v) => v + 1)}
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M16.500 10a6.500 6.500 0 1 1-2-4.700M16.500 3v3.500H13" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button className="ghost" type="button" disabled={busy} onClick={() => void manage("signout")}>
+              Sign out
+            </button>
+            {sub?.can_cancel && (
+              confirmCancel ? (
+                <div className="account-confirm">
+                  <p>Your access continues until the end of the paid period.</p>
+                  <div className="account-actions">
+                    <button className="btn btn-outline" type="button" disabled={busy} onClick={() => void manage("cancel")}>
+                      Confirm cancellation
+                    </button>
+                    <button className="account-text-button" type="button" disabled={busy} onClick={() => setConfirmCancel(false)}>
+                      Keep subscription
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button className="account-text-button" type="button" disabled={busy} onClick={() => setConfirmCancel(true)}>
+                  Cancel automatic renewal
+                </button>
+              )
+            )}
+          </div>
         </div>
 
-        {!current && <p role="status" className="account-muted">Checking your subscription…</p>}
-        {current?.error && (
-          <>
-            <p className="account-error" role="alert">{current.error}</p>
-            {checkoutId && <Link href="/account/">View subscription without this checkout</Link>}
-          </>
-        )}
-        {subscription && (
-          <>
-            <dl className="account-details">
-              <div><dt>Plan</dt><dd>{planName(subscription.plan)}</dd></div>
-              {subscription.status !== "free" && <div><dt>Status</dt><dd>{statusLabels[subscription.status]}</dd></div>}
-              {subscription.next_charge_at && (
-                <div><dt>Next charge</dt><dd>{formatDate(subscription.next_charge_at)}</dd></div>
-              )}
-              {subscription.access_until && (
-                <div><dt>Access until</dt><dd>{formatDate(subscription.access_until)}</dd></div>
-              )}
-            </dl>
-            {subscription.checkout_state && subscription.checkout_state !== "open" && (
-              <p className="account-status" role="status">
-                {subscription.checkout_plan ? `${planName(subscription.checkout_plan)} · ` : ""}
-                {checkoutLabels[subscription.checkout_state]}
-              </p>
-            )}
-            {resumeUrl && <a className="btn download-card-btn premium-cta" href={resumeUrl}>Continue to lava.top</a>}
-            {subscription.can_cancel && (confirmCancel ? (
-              <div className="account-confirm">
-                <p>Your access continues until the end of the paid period.</p>
-                <div className="account-actions">
-                  <button className="btn btn-outline" type="button" disabled={busy} onClick={() => void manage("cancel")}>
-                    Confirm cancellation
-                  </button>
-                  <button className="account-text-button" type="button" disabled={busy} onClick={() => setConfirmCancel(false)}>
-                    Keep subscription
-                  </button>
-                </div>
+        <div className="buy">
+          <div className="panel go" id="panel">
+            <p className="k" style={{ color: "var(--gold)" }}>Premium</p>
+            <div className="tabs" id="tabs" role="group" aria-label="Billing period">
+              <i className="ind nt" id="ind" style={{ width: undefined }} />
+              <button className="tab" type="button" data-t="month" aria-pressed={tier === "month"} onClick={() => setTier("month")}>month</button>
+              <button className="tab" type="button" data-t="year" aria-pressed={tier === "year"} onClick={() => setTier("year")}>year</button>
+              <button className="tab" type="button" data-t="lifetime" aria-pressed={tier === "lifetime"} onClick={() => setTier("lifetime")}>lifetime</button>
+            </div>
+            <div className="price">
+              <span className="n" id="priceN">{selectedPlan?.price ?? ""}</span>
+              <span className="per" id="priceP">{selectedPlan?.period ?? ""}</span>
+            </div>
+            <p className="save" id="save">
+              {isLifetime ? "" : (tier === "year" && savings > 0 ? `Save ${savings}% compared with monthly` : "")}
+            </p>
+            <div className={`fnd${isLifetime ? " on" : ""}`} id="fnd">
+              <div className="fbar">
+                <b id="fbar" style={{ "--f": foundersSold / 100 } as CSSProperties } />
               </div>
-            ) : (
-              <button className="account-text-button" type="button" disabled={busy} onClick={() => setConfirmCancel(true)}>
-                Cancel automatic renewal
-              </button>
-            ))}
-          </>
-        )}
-        {feedback && <p role={feedback.error ? "alert" : "status"} className={feedback.error ? "account-error" : "account-status"}>{feedback.message}</p>}
+              <div className="flab" id="flab">Founders Edition · {foundersSold}/100 claimed</div>
+            </div>
+            <ul className="list" id="list">
+              {[...premiumFeatures, isLifetime ? "One-time payment" : "Renews automatically · Cancel anytime"].map((label, i) => (
+                <li key={label} style={{ "--i": i } as CSSProperties}>
+                  <svg viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M3 9.500 7 13.500 15 4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
+                  </svg>
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="bill" id="bill">
+              {isLifetime ? "One payment · No renewals" : "Renews automatically · Cancel anytime"}
+            </p>
+            <p className="link">Premium will be linked to <b id="linkMail">{session.user.email}</b></p>
+            {resumeUrl && <a className="btn download-card-btn premium-cta" href={resumeUrl}>Continue to lava.top</a>}
+            <a
+              className={`btn gold${busy ? " busy" : ""}`}
+              id="buy"
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                if (canPurchase && selectedPlan) void startCheckout(selectedPlan.id);
+              }}
+              aria-disabled={!canPurchase}
+            >
+              <span className="bt" id="buyT">
+                Continue to lava.top · {selectedPlan?.price ?? ""}
+              </span>
+            </a>
+            <p className="note" id="note" role="status">
+              {!catalogLoaded
+                ? "Loading plans…"
+                : !catalog?.checkout_enabled
+                  ? "New purchases are currently unavailable."
+                  : !canPurchase && subscription
+                    ? (hasCurrentAccess(subscription) ? "This account already has Premium." : "")
+                    : (foundersSoldOut ? "Founders Edition is sold out." : "")}
+            </p>
+          </div>
+
+          <div className={`promo${promoOpen ? " open" : ""}`} id="promo">
+            <button
+              type="button"
+              id="promoBtn"
+              aria-expanded={promoOpen}
+              onClick={() => {
+                const o = !promoOpen;
+                setPromoOpen(o);
+                if (o) setTimeout(() => document.getElementById("promoIn")?.focus({ preventScroll: true }), 350);
+              }}
+            >
+              <svg viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M4.500 2.500 9 7l-4.500 4.500" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Redeem a promo code
+            </button>
+            <div className="pw">
+              <div>
+                <form className="pf" id="pf" noValidate onSubmit={(e) => void manage("redeem", e)}>
+                  <label className="fld">
+                    <input
+                      id="promoIn"
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      placeholder="Promo code"
+                      aria-label="Promo code"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      disabled={busy}
+                    />
+                  </label>
+                  <button className="btn" type="submit" id="bRedeem" disabled={busy || !code.trim()}>
+                    <span className="bt">Redeem</span>
+                  </button>
+                </form>
+                <p className={`pm${promoMsg?.ok ? " ok" : ""}`} id="pm" role="status">
+                  {promoMsg?.text ?? ""}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {canPurchase && (
-        <>
-          {foundersSoldOut && <p className="account-muted" role="status">Founders Edition is sold out.</p>}
-          {catalog?.checkout_enabled ? (
-            <PremiumPlanCard
-              catalog={catalog}
-              preferredPlan={plan}
-              renderAction={(selected) => (
-                <>
-                  <p className="account-muted">Premium will be linked to {session.user.email ?? "this account"}.</p>
-                  <button
-                    type="button"
-                    className="btn download-card-btn premium-cta"
-                    disabled={busy}
-                    onClick={() => void startCheckout(selected.id)}
-                  >
-                    Continue to lava.top · {selected.price}
-                  </button>
-                </>
-              )}
-            />
-          ) : catalogLoaded && (
-            <p className="account-muted">New purchases are currently unavailable.</p>
-          )}
-        </>
+      {feedback && (
+        <p role={feedback.error ? "alert" : "status"} className={feedback.error ? "account-error" : "account-status"}>
+          {feedback.message}
+        </p>
       )}
-      {subscription && canPurchase && (
-        <details className="account-panel account-promo">
-          <summary>Redeem a promo code</summary>
-            <form className="signup-form account-form" onSubmit={(event) => void manage("redeem", event)}>
-              <label htmlFor="premium-promo-code">Enter your code</label>
-              <input
-                id="premium-promo-code"
-                className="signup-input"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={128}
-                required
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-              />
-              <button className="signup-submit" type="submit" disabled={busy || !code.trim()}>Apply code</button>
-            </form>
-        </details>
+
+      {current?.error && (
+        <p className="account-error" role="alert">
+          {current.error}
+          {checkoutId && <Link href="/account/"> View subscription without this checkout</Link>}
+        </p>
       )}
-      <div className="account-actions account-footer">
-        <button className="account-text-button" type="button" disabled={busy} onClick={() => void manage("signout")}>
-          Sign out
-        </button>
-        <Link className="account-text-button" href="/delete-account/">Delete account</Link>
-      </div>
+
+      {!current && <p role="status" className="account-muted">Checking your subscription…</p>}
     </>
   );
 }

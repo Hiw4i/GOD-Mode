@@ -54,7 +54,6 @@ export function DownloadPlanSelector({ freePlan, initialCatalog }: { freePlan: D
         ) : (
           <article className="download-card glass-card download-card--premium">
             <h3 className="download-card-title">Premium</h3>
-            <p className="premium-note" role="status">Plans are currently unavailable.</p>
             <Link href="/account/" className="premium-account-link">Manage your account</Link>
           </article>
         )}

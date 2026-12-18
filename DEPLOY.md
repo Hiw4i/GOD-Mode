@@ -4,6 +4,8 @@
 
 ## Build the release
 
+Set the release version in `package.json` and add the matching entry to `CHANGELOG.md`. If the release request gives no version, increment the current version using the rules in `AGENTS.md`. The build stamps `version.json` from `package.json` and the commit SHA.
+
 GitHub Actions runs lint, TypeScript checks, the Premium model tests and the production build. Use the successful run for the exact commit being released. The workflow publishes the contents of `out/` as `god-mode-static-<commit-sha>`.
 
 For a local build, run:
@@ -31,7 +33,9 @@ Confirm that:
 - `/version.json` on production matches the staged export.
 - `/`, `/account/`, `/delete-account/` and `/privacy/` return the expected pages.
 - A nonexistent URL returns HTTP 404 with the site's custom 404 page.
-- JavaScript and images referenced by the new release load, the Premium catalog loads, and the Account sign-in screen opens.
+- JavaScript and images referenced by the new release load. The Premium catalog shows the expected plans and prices.
+- Google and GitHub sign-in return to `/account/`. An existing account can also sign in with the emailed one-time code.
+- With checkout enabled and payment testing authorized, a test account can select a plan, reach lava.top, return to `/account/` and see the Premium entitlement after the provider confirms payment.
 - Both hostnames have valid TLS and the `www` redirect preserves the path.
 
 The legacy `deploy/deploy.ps1` targets the former Majordomo FTPS host and switches an Apache `.htaccess` pointer. It is retained for reference.
@@ -40,7 +44,9 @@ The legacy `deploy/deploy.ps1` targets the former Majordomo FTPS host and switch
 
 Set `NEXT_PUBLIC_SUPABASE_URL` to the HTTPS URL of the Supabase project used by GOD Mode and set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key. Set both in the build environment or GitHub Actions variables. Next.js embeds them at build time. Keep lava.top credentials and the Supabase secret key in Edge Function secrets.
 
-Allow the exact redirect `https://godmode.zone/account/` in Supabase Authentication. Preserve the app's existing callback and any explicit staging origins. Keep the Premium Edge Function configured for the canonical HTTPS origin. Verify the public catalog and the sign-in screen after publishing.
+Allow the exact redirect `https://godmode.zone/account/` in Supabase Authentication. Preserve the app's existing callback and any explicit staging origins. Enable the Google and GitHub providers used by the site. Include `{{ .Token }}` in both the Magic Link and Confirm Signup email templates so returning and new users receive a code. Preserve any existing app links in those templates. See the [Supabase redirect guide](https://supabase.com/docs/guides/auth/redirect-urls) and [email OTP guide](https://supabase.com/docs/guides/auth/auth-email-passwordless).
+
+Keep the `premium` Edge Function configured for the canonical HTTPS origin. Confirm that the production catalog reports `checkout_enabled: true` before announcing purchases. If it reports `false`, have the billing operator verify the existing lava.top setup and complete the payment acceptance steps in the app repository's `docs/premium-billing.md` before enabling production checkout. Keep the `lava-webhook` and `premium-maintenance` functions running for payment confirmation and reconciliation.
 
 ## DNS and mail
 

@@ -25,12 +25,6 @@ export interface SupportMethod {
   subtitle: string;
 }
 
-export interface AmbientTrack {
-  name: string;
-  cover: string;
-  src: string;
-}
-
 export const features: Feature[] = [
   {
     id: "total-focus",
@@ -126,10 +120,4 @@ export const premiumFeatures = [
 export const supportMethods: SupportMethod[] = [
   { id: "card", symbol: "$", title: "One-time donation", subtitle: "Bank cards, SBP, PayPal, Apple Pay" },
   { id: "crypto", symbol: "₿", title: "Crypto", subtitle: "USDT / BTC / ETH / SOL" },
-];
-
-export const ambientTracks: AmbientTrack[] = [
-  { name: "Had to be alone", cover: "/sources/music (1).jpg", src: "/sources/music (1).mp3" },
-  { name: "Hope burns last", cover: "/sources/music (2).jpg", src: "/sources/music (2).mp3" },
-  { name: "Lo-fi Focus", cover: "/sources/music (3).jpg", src: "/sources/music (3).m4a" },
 ];

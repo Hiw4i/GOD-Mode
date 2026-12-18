@@ -43,10 +43,6 @@
     nav { padding: 1.2rem 1.5rem; }
 }
 
-@media (min-width: 769px) and (max-width: 1024px) {
-    .ambient-player-stage { bottom: calc(clamp(-1.6rem, -2vw, -1rem) - 58px); }
-}
-
 @media (min-width: 769px) {
     .how-it-works { min-height: 360vh; }
     .feature-cards { height: 300vh; }
@@ -129,7 +125,6 @@
     .glass-card:hover,
     .total-focus-wrap:hover .total-focus-motion,
     .total-focus-wrap:hover .floating-icons,
-    .ambient-control:hover,
     .btn-outline:hover,
     .download-card-btn.filled:hover,
     .selectable-btn:hover,
@@ -315,23 +310,6 @@
         font-size: clamp(2rem, 11vw, 3.2rem);
         text-align: right;
         white-space: nowrap;
-    }
-
-    #ambientCard {
-        height: auto;
-        min-height: 0;
-        overflow: visible;
-    }
-
-    .ambient-player-stage {
-        position: relative;
-        inset: auto;
-        width: 100%;
-        max-width: 24rem;
-        height: 7.5rem;
-        top: clamp(0.9rem, 3.5vw, 1.25rem);
-        margin: 1rem auto -1rem;
-        transform: rotate(-1.5deg);
     }
 
     .total-focus-wrap .feature-card-surface { top: auto; left: auto; }
@@ -578,14 +556,12 @@
     }
 
     .features-stack [data-feature-card].motion-near,
-    .features-stack .motion-near > .feature-card-surface,
-    .features-stack .ambient-player-stage { will-change: auto; }
+    .features-stack .motion-near > .feature-card-surface { will-change: auto; }
 
     .features-stack [data-feature-card][data-stack-visible] { will-change: transform; }
 
     .features-stack [data-stack-queued],
-    .features-stack [data-stack-queued] .feature-card-surface,
-    .features-stack [data-stack-queued] .ambient-player-stage { pointer-events: none; }
+    .features-stack [data-stack-queued] .feature-card-surface { pointer-events: none; }
 
     .features-stack [data-stack-queued] .float-icon { animation-play-state: paused !important; }
 }

@@ -13,6 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Production serves the static export over HTTPS from eServer. Preserve `output: "export"`, `trailingSlash: true`, and `images.unoptimized: true`.
 - Before changing Next.js code or configuration, read the relevant installed guide in `node_modules/next/dist/docs/`.
 - Run `corepack pnpm lint`, `corepack pnpm typecheck`, and `corepack pnpm build` before release.
+- When preparing a website release, use the requested version if one is given. Otherwise choose the next SemVer version automatically from `package.json`: patch for fixes, copy, or visual polish, minor for new features or a substantial redesign, and major for a breaking change. Update `package.json` and add the matching `CHANGELOG.md` entry before running the release checks. The build generates `public/version.json` from `package.json`.
 - Keep `.github/workflows/ci.yml` aligned with the Node and pnpm versions in `package.json`; CI must pass before production deployment.
 - Follow `DEPLOY.md` for production releases. Verify the eServer deployment method, active document root, and rollback path before publishing the CI export. `deploy/deploy.ps1` is specific to the former Majordomo host.
 - Never commit or print `deploy/credentials.ps1`, `.env*`, `deploy/deploy.log`, or `deploy/tools/`.

@@ -68,10 +68,6 @@ button { color: inherit; }
 @keyframes floatThree { 0%,100% { transform: translate3d(0,0,0) rotate(-8deg); } 50% { transform: translate3d(4px,-8px,0) rotate(3deg); } }
 
 .cruel-timer { font-family: var(--font-mono-local); }
-.ambient-track-name { font-family: var(--font-mono-local); }
-.ambient-cover { z-index: 0 !important; }
-.ambient-player-stage { will-change: auto; }
-.motion-near .ambient-player-stage { will-change: transform; }
 
 .btn-external-icon { width: 12px; height: 12px; }
 .os-icons-row > svg { width: 18px; height: 18px; }
@@ -109,7 +105,6 @@ button { color: inherit; }
     }
 
     .float-icon { animation: none !important; }
-    .ambient-player-stage,
     [data-feature-card],
     [data-parallax-visual],
     [data-parallax-text] { will-change: auto !important; }

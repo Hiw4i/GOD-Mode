@@ -1,0 +1,268 @@
+<div class="world" id="world">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<svg class="aperture" viewBox="0 0 40 40" aria-hidden="true">
+  <circle cx="20" cy="20" r="17" stroke-width="1" opacity=".35"/>
+  <circle id="arc" cx="20" cy="20" r="17" stroke-width="3" transform="rotate(-90 20 20)" stroke-dasharray="106.8" stroke-dashoffset="106.8"/>
+  <circle class="dot" id="dot" cx="20" cy="20" r="3"/>
+</svg>
+
+<main class="stage" id="stage">
+  <section class="act" data-w="paper" id="hero">
+    <div class="hero-wrap" id="heroWrap">
+      <div class="mark soft" aria-hidden="true"><span class="l">G<span class="eye"><i class="pupil"></i></span>D</span><span class="l">Mode</span></div>
+      <div class="lens" id="lens"><div class="lens-in" id="lensIn">
+        <h1 class="mark" aria-label="GOD Mode"><span class="l" aria-hidden="true">G<span class="eye"><i class="pupil"></i></span>D</span><span class="l" aria-hidden="true">Mode</span></h1>
+      </div></div>
+    </div>
+    <p class="hero-sub">Focus is the new currency.</p>
+    <a class="btn solid-dark hero-cta" id="goGet" href="#get">Download <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="cue" aria-hidden="true"></div>
+  </section>
+
+  <section class="act" data-w="paper" id="focus-intro">
+    <h2 class="big xl" data-prox><span class="f">Always on.</span></h2>
+    <p class="lead">Everything is built to take your attention.</p>
+  </section>
+
+  <section class="act" data-w="paper">
+    <h2 class="num"><span class="f" data-count="23">23</span></h2>
+    <p class="lead">minutes to get back on track after one interruption.</p>
+    <p class="source">Gloria Mark, University of California, Irvine</p>
+  </section>
+
+  <section class="act dark" data-w="black" id="clockAct">
+    <p class="tags"><span id="task">Math</span><i></i><span id="sound">Rain</span></p>
+    <p class="clock" role="timer" aria-label="Focus stopwatch"><span id="mm">00</span><span class="colon">:</span><span id="ss">07</span></p>
+    <h2 class="lead"><span class="f">Just you and the clock.</span></h2>
+    <p class="lead">Pick a task, pick a sound.</p>
+  </section>
+
+  <section class="act dark" data-w="black" id="protoAct">
+    <div class="split">
+      <div>
+        <h2 class="big"><span class="f">Arm your protocols</span></h2>
+        <p class="meter" id="meter">20%</p>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+      <ul class="protocols" id="protocols">
+        <li>
+          <div><b>Always-On Display</b><span class="d">Prevent your screen from sleeping to always see the stopwatch.</span></div>
+          <span class="gain">+5%</span>
+          <span class="ck" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x=".75" y=".75" width="26.5" height="26.5" rx="8"/><path d="m9 14 3.4 3.4L19 10.8" pathLength="1"/></svg></span>
+        </li>
+        <li>
+          <div><b>Mute system</b><span class="d">Silences all incoming notifications.</span></div>
+          <span class="gain">+15%</span>
+          <span class="ck" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x=".75" y=".75" width="26.5" height="26.5" rx="8"/><path d="m9 14 3.4 3.4L19 10.8" pathLength="1"/></svg></span>
+        </li>
+        <li>
+          <div><b>App and website blocking</b><span class="d">Blocks distracting apps and websites.</span></div>
+          <span class="gain">+25%</span>
+          <span class="ck" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x=".75" y=".75" width="26.5" height="26.5" rx="8"/><path d="m9 14 3.4 3.4L19 10.8" pathLength="1"/></svg></span>
+        </li>
+        <li>
+          <div><b>Cruel Stopwatch</b><span class="d">Harder to quit a focus session: killing GOD Mode takes a long hold, removing blocked apps or sites costs more coins.</span></div>
+          <span class="gain">+35%</span>
+          <span class="ck" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x=".75" y=".75" width="26.5" height="26.5" rx="8"/><path d="m9 14 3.4 3.4L19 10.8" pathLength="1"/></svg></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="act dark" data-w="black" id="blockAct">
+    <img class="appico" id="appIco" src="/landing/img/yt.webp" width="116" height="116" alt="" decoding="async">
+    <h2 class="big" data-prox><span class="f">Blocked.</span></h2>
+    <p class="lead">Open a banned app or site and GOD Mode steps in.</p>
+    <p class="who" aria-hidden="true"><span id="bName">YouTube</span><span id="bWhere">Android app</span></p>
+  </section>
+
+  <section class="act dark" data-w="black" id="rtAct">
+    <div class="split">
+      <div>
+        <h2 class="big" data-prox><span class="f">Routines</span></h2>
+        <p class="lead">Set the hours once. Your PC and phone lock on time.</p>
+        <div class="rt-devs" aria-hidden="true">
+          <span class="dv pc"><svg viewBox="0 0 120 84"><rect class="body" x="12" y="2" width="96" height="62" rx="7"/><rect class="scr" x="18" y="8" width="84" height="50" rx="3"/><path class="ln" d="M28 22h40M28 32h56M28 42h30"/><rect class="ov" x="18" y="8" width="84" height="50" rx="3"/><g transform="translate(60 33)"><g class="lk"><rect class="b" x="-9" y="-1" width="18" height="14" rx="3"/><path class="sh" d="M-5.5-1v-4.5a5.5 5.5 0 0 1 11 0V-1"/><circle class="h" cx="0" cy="6" r="2"/></g></g><path class="body" d="M4 70h112l-5 10H9z"/><rect class="pulse" x="12" y="2" width="96" height="62" rx="7"/></svg></span>
+          <span class="dv pn"><svg viewBox="0 0 44 84"><rect class="body" x="2" y="2" width="40" height="80" rx="9"/><rect class="scr" x="6" y="6" width="32" height="72" rx="6"/><path class="ln" d="M12 24h20M12 34h14M12 44h18"/><rect class="ov" x="6" y="6" width="32" height="72" rx="6"/><g transform="translate(22 42)"><g class="lk"><rect class="b" x="-8" y="-1" width="16" height="13" rx="3"/><path class="sh" d="M-4.8-1v-4a4.8 4.8 0 0 1 9.600 0V-1"/><circle class="h" cx="0" cy="5.500" r="1.800"/></g></g><rect class="pulse" x="2" y="2" width="40" height="80" rx="9"/></svg></span>
+        </div>
+      </div>
+      <div class="rt" id="rt" role="img" aria-label="Routines: a day on a dial. Inside a booked slot your PC and phone lock.">
+        <i class="rt-glow"></i>
+        <svg viewBox="0 0 400 400" id="rtSvg" aria-hidden="true">
+          <circle class="orb" cx="200" cy="200" r="104"/>
+          <circle class="trk" cx="200" cy="200" r="150"/>
+          <g id="rtBlocks"></g>
+          <g id="rtTicks"></g>
+          <g class="hand" id="rtHand"><line x1="200" y1="200" x2="200" y2="50"/><circle class="hring" cx="200" cy="50" r="7"/><circle class="head" cx="200" cy="50" r="6"/></g>
+        </svg>
+        <div class="rt-mid"><p class="rt-time" id="rtTime">09:00</p><p class="rt-state"><i></i><span id="rtState">Free</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="act dark" data-w="black" id="statAct">
+    <div class="split">
+      <div>
+        <h2 class="big"><span class="f">Know your focus</span></h2>
+        <p class="lead">Track your averages, personal records and focus quality.</p>
+      </div>
+      <figure class="week">
+        <figcaption>
+          <p class="total" id="total">7h 47m</p>
+          <p class="week-key"><span id="period"></span><span class="unit">1 min</span></p>
+        </figcaption>
+        <ol class="chart" id="chart" aria-label="Weekly focus time by day"></ol>
+      </figure>
+    </div>
+  </section>
+
+  <section class="act dark" data-w="black" id="lvlAct">
+    <div class="split">
+      <div class="trophy-stack" id="trophy">
+        <img class="trophy-back trophy-back-far" src="/landing/img/trophy-odds.webp" width="480" height="480" alt="" decoding="async" loading="lazy">
+        <img class="trophy-back trophy-back-near" src="/landing/img/trophy-time.webp" width="480" height="480" alt="" decoding="async" loading="lazy">
+        <img class="trophy-front" src="/landing/img/trophy.webp" width="456" height="458" decoding="async" fetchpriority="low" alt="Trophy collage: a marble statue holding a gold coin while hands reach for it">
+      </div>
+      <div>
+        <h2 class="big" data-prox><span class="f">Level up</span></h2>
+        <ul class="feats">
+          <li>XP for every focused minute</li>
+          <li>Daily, weekly and legendary quests</li>
+          <li>Streaks, protected by freezes</li>
+          <li>Trophies for hours, streaks and sessions</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="act ember" data-w="ember" id="get">
+    <div class="dl">
+      <header class="gh">
+        <h2 class="big md" data-prox><span class="f">Download</span></h2>
+      </header>
+      <div class="dc">
+        <div class="chips" role="radiogroup" aria-label="Choose your device" id="chips">
+          <i class="ind line nt" id="cind"></i>
+          <button class="chip" role="radio" aria-checked="false" data-d="Windows">Windows</button>
+          <button class="chip" role="radio" aria-checked="false" data-d="Android">Android</button>
+          <span class="soon">macOS · Linux · iOS soon</span>
+        </div>
+        <div class="pcards" role="radiogroup" aria-label="Choose a plan" id="pcards">
+          <i class="ind pill nt" id="pind"></i>
+          <button class="pcard" role="radio" aria-checked="true" data-p="free">Free</button>
+          <button class="pcard" role="radio" aria-checked="false" tabindex="-1" data-p="premium">Premium</button>
+        </div>
+        <div class="panel">
+          <div class="ptop">
+            <p class="price" id="priceBox"><span id="price">$0</span><small id="per"></small></p>
+            <div class="tabs off" id="tabs" role="group" aria-label="Billing period"><i class="ind line gold nt" id="tind"></i><button class="tab" type="button" data-t="month" aria-pressed="false">Month</button><button class="tab" type="button" data-t="year" aria-pressed="true">Year</button><button class="tab" type="button" data-t="lifetime" aria-pressed="false">Lifetime</button></div>
+          </div>
+          <div class="sv">
+            <p class="save" id="save"></p>
+            <div class="fnd" id="fnd"><i class="fbar"><b id="fbar"></b></i><p class="flab" id="flab"></p></div>
+          </div>
+          <div class="lists">
+            <ul class="list sel" data-p="free">
+              <li>Focus stopwatch with daily quests</li>
+              <li>Last 4 weeks of statistics</li>
+              <li>Sync across devices, no ads</li>
+            </ul>
+            <ul class="list" data-p="premium">
+              <li>Full focus history and statistics</li>
+              <li>Cruel Stopwatch, unlimited blocking</li>
+              <li>Websites, themes, music and more</li>
+            </ul>
+          </div>
+        </div>
+        <a class="btn solid go" id="cta" href="#"><span id="ctaT">Download for Windows</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="linkbtn off" id="manage" href="/account/">Already have Premium? Manage your account</a>
+        <p class="note" id="note" role="status"></p>
+      </div>
+      <div class="devstage" id="devStage" data-plan="free">
+        <div class="dev" id="devPhone" hidden role="img" aria-label="GOD Mode on Android: the focus stopwatch and the level screen">
+          <div class="ph back"><img src="/landing/img/phone-progress.webp" width="380" height="808" alt="" loading="lazy" decoding="async"></div>
+          <div class="ph front"><img src="/landing/img/app-android.webp" width="576" height="1234" alt="" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="dev" id="devPc" hidden role="img" aria-label="GOD Mode on Windows: the focus stopwatch">
+          <div class="win back"><img src="/landing/img/app-windows-settings.webp" width="1200" height="561" alt="" loading="lazy" decoding="async"></div>
+          <div class="win front"><img src="/landing/img/app-windows.webp" width="1200" height="572" alt="" decoding="async"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="act ember" data-w="ember" id="supportAct">
+    <div class="split sup">
+      <div class="coin" id="coin" aria-hidden="true">
+        <i class="coin-halo"></i>
+        <div class="coin-bob"><div class="coin-tilt" id="coinTilt"><div class="coin-spin" id="coinSpin">
+          <i class="ce" style="--k:-.9"></i><i class="ce" style="--k:-.7"></i><i class="ce" style="--k:-.5"></i><i class="ce" style="--k:-.3"></i><i class="ce" style="--k:-.1"></i><i class="ce" style="--k:.1"></i><i class="ce" style="--k:.3"></i><i class="ce" style="--k:.5"></i><i class="ce" style="--k:.7"></i><i class="ce" style="--k:.9"></i>
+          <div class="cf front"><div class="ceye"><i class="cpupil" id="coinPupil"></i></div><i class="csheen"></i></div>
+          <div class="cf back"><svg class="cmark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke-width="1.4" stroke-dasharray="1.2 9.6" stroke-linecap="round"/><circle cx="50" cy="50" r="31" stroke-width="2" opacity=".5"/><circle cx="50" cy="50" r="31" stroke-width="6" stroke-linecap="round" stroke-dasharray="118 200" transform="rotate(-90 50 50)"/><circle class="d" cx="50" cy="50" r="7"/></svg><i class="csheen"></i></div>
+        </div></div></div>
+        <i class="coin-shadow"></i>
+      </div>
+      <div class="sup-col">
+        <h2 class="big" data-prox><span class="f">Support</span></h2>
+        <p class="lead">For those who want to give more.</p>
+        <div class="gv">
+          <div class="gseg" id="gtabs" role="radiogroup" aria-label="Way to give">
+            <i class="ind pill nt" id="gind"></i>
+            <button class="gtab" type="button" role="radio" aria-checked="true" data-g="fiat">Donate</button>
+            <button class="gtab" type="button" role="radio" aria-checked="false" tabindex="-1" data-g="crypto">Crypto</button>
+          </div>
+          <div class="gpanes">
+            <div class="gpane sel" data-g="fiat">
+              <a class="btn solid" href="https://app.lava.top/1520067993?tabId=donate" target="_blank" rel="noopener">Donate via lava.top <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8.500 3.500 13 8l-4.500 4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <p class="gsub">Cards, SBP, PayPal, Apple Pay</p>
+            </div>
+            <div class="gpane" data-g="crypto">
+              <div class="chips coinrow" id="coins" role="radiogroup" aria-label="Coin">
+                <i class="ind line nt" id="coind"></i>
+                <button class="coinb" type="button" role="radio" aria-checked="true" data-c="USDT">USDT</button>
+                <button class="coinb" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="BTC">BTC</button>
+                <button class="coinb" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="ETH">ETH</button>
+                <button class="coinb" type="button" role="radio" aria-checked="false" tabindex="-1" data-c="SOL">SOL</button>
+              </div>
+              <div class="addr" id="addrBox"><code id="addr" class="none">Address coming soon</code><button class="copybtn" type="button" id="copy" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><g class="cp" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5.500" y="5.500" width="8" height="8" rx="2"/><path d="M10.500 3.500v-.5a1 1 0 0 0-1-1h-6.500a1 1 0 0 0-1 1v6.500a1 1 0 0 0 1 1h.5" stroke-linecap="round"/></g><path class="ck2" pathLength="1" d="M3 8.500 6.500 12 13 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="copyT">Copy</span></button></div>
+              <p class="gsub" id="net"></p>
+            </div>
+          </div>
+        </div>
+        <p class="note" id="note2" role="status"></p>
+      </div>
+    </div>
+    <footer class="support-links">
+      <a id="privacyDisplay" href="/privacy/">Privacy policy</a>
+      <a class="build-version" href="/version.json" aria-label="GOD Mode build information, {{APP_VERSION_LABEL}}">{{APP_VERSION_LABEL}}</a>
+    </footer>
+  </section>
+</main>
+<div class="pings" id="pings" aria-hidden="true"></div>
+</div>
+
+<div class="pick" id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT">
+  <div class="pick-scrim" data-close></div>
+  <div class="pick-card" id="pickCard">
+    <button class="pick-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <h2 class="pick-t" id="pickT">Windows</h2>
+    <div class="opts" id="opts">
+      <a class="opt" id="optStore" data-k="store" href="#" target="_blank" rel="noopener">
+        <span class="oi"><svg class="ico-ms" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/></svg><svg class="ico-gp" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 2.6c-.3.2-.5.6-.5 1.1v16.6c0 .5.2.9.5 1.1l9.4-9.4zM15.8 13.4l2.9 2.9-11.2 6.4zM15.8 10.6L7.5 1.3l11.2 6.4 2.7 1.6c.9.5.9 1.7 0 2.2l-2.7 1.6z"/></svg></span>
+        <span class="ot"><b id="storeN">Microsoft Store</b><i id="storeS">Updates automatically</i></span>
+        <em class="soon">Soon</em>
+        <svg class="oa" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="opt" id="optDirect" data-k="direct" type="button">
+        <span class="oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="ot"><b>Direct download</b><i id="directS">Windows installer</i></span>
+        <em class="soon">Soon</em>
+        <svg class="oa" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<div id="track" aria-hidden="true"></div>
+<div class="cur" aria-hidden="true"></div>
+<div class="cur-dot" aria-hidden="true"></div>

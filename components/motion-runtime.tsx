@@ -188,29 +188,6 @@ export function MotionRuntime() {
             cleanups.push(() => media.revert());
           }
         }
-
-        const ambientCard = document.querySelector<HTMLElement>("#ambientCard");
-        const ambientStage = ambientCard?.querySelector<HTMLElement>("[data-ambient-stage]");
-        if (!prefersReducedMotion && canHover && !mobileLayoutMedia.matches && ambientCard && ambientStage) {
-          const moveX = gsap.quickTo(ambientStage, "x", { duration: 0.55, ease: "power3" });
-          const moveY = gsap.quickTo(ambientStage, "y", { duration: 0.55, ease: "power3" });
-          const rotate = gsap.quickTo(ambientStage, "rotation", { duration: 0.55, ease: "power3" });
-          const onMove = (event: PointerEvent) => {
-            const rect = ambientCard.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width - 0.5;
-            const y = (event.clientY - rect.top) / rect.height - 0.5;
-            moveX(x * 18);
-            moveY(y * 14);
-            rotate(x * 2.4 - 3);
-          };
-          const onLeave = () => { moveX(0); moveY(0); rotate(-3); };
-          ambientCard.addEventListener("pointermove", onMove);
-          ambientCard.addEventListener("pointerleave", onLeave);
-          cleanups.push(() => {
-            ambientCard.removeEventListener("pointermove", onMove);
-            ambientCard.removeEventListener("pointerleave", onLeave);
-          });
-        }
       });
 
       const nearObserver = new IntersectionObserver((entries) => {

@@ -3,8 +3,6 @@ import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { APP_VERSION } from "@/lib/version";
-import "lenis/dist/lenis.css";
-import "./globals.css";
 
 const spaceGrotesk = localFont({
   src: "./fonts/space-grotesk-latin.woff2",
