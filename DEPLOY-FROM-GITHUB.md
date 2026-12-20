@@ -1,45 +1,19 @@
 # Deploying GOD Mode from GitHub
 
-The production host is eServer. The old Majordomo FTPS host in `deploy/` no longer responds. This file is for whoever has GitHub access but no access to the local machine.
+Use the exact commit and Actions artifact named in the [release handoff](docs/RELEASE-HANDOFF.md). eServer serves the static export for godmode.zone. The old Majordomo deployment script is for reference.
 
-## Where the files are
+## Get the export
 
-- Source and update manifests: this repository, branch `main`.
-- Release installers: `public/updates/v1/` in this repository, stored with **Git LFS** (`.gitattributes`). A plain web view may show pointer files; clone with LFS to get the real binaries.
-- CI publishes the full static export as artifact `god-mode-static-<commit-sha>` (`.github/workflows/ci.yml`, checkout has `lfs: true`).
+- Download `god-mode-static-<commit-sha>` from the exact successful Actions run in the handoff. Compare the ZIP size and SHA-256 before extraction.
+- CI checks out Git LFS and uploads the contents of `out/`. If a replacement export is needed, request a new CI artifact and record its ID and hash.
+- Publish only the extracted static files. Keep the delivery ZIP outside the public directory.
 
-## What to publish
+## Distribution files
 
-Deploy the contents of the static export `out/` (or the CI artifact) to the active document root of `godmode.zone`. The export already includes:
+- `updates/v1/android.json` lists the ARM64 (`arm64-v8a`) and x86-64 (`x86_64`) APKs. The top-level fields refer to the ARM64 APK for clients reading the original manifest format.
+- `updates/v1/windows-setup.json` identifies the current Windows Setup.
+- `landing/js/app.js` contains the download links. Verify each file against the corresponding manifest and handoff.
 
-```
-updates/v1/android.json
-updates/v1/god-mode-1.0.1-1.apk
-updates/v1/god-mode-1.0.1-1-arm64-v8a.apk
-updates/v1/god-mode-1.0.1-1-x86_64.apk
-updates/v1/windows-setup.json
-updates/v1/god-mode-1.0.2-2-setup.exe
-landing/js/app.js            # download links filled in
-```
+## Publish and verify
 
-Keep the previous release for rollback. If the host supports a release directory with an atomic switch, use it.
-
-## Local clone with real binaries
-
-```powershell
-git lfs install
-git clone https://github.com/Hiw4i/GOD-Mode.git
-cd GOD-Mode
-git lfs pull
-corepack pnpm install --frozen-lockfile
-corepack pnpm build
-```
-
-Then upload the contents of `out/`, not the repository root, `.next/`, credentials or local tools.
-
-## Verify after publishing
-
-- `https://godmode.zone/updates/v1/android.json` — HTTP 200.
-- `https://godmode.zone/updates/v1/windows-setup.json` — HTTP 200.
-- Download `god-mode-1.0.1-1.apk` and `god-mode-1.0.2-2-setup.exe` and compare their SHA-256 with the values in the manifests.
-- The landing page download buttons must point to those files.
+Follow [the eServer guide](DEPLOY.md) for staging and switching. After publishing, check the deployed version, both JSON endpoints and the three direct downloads. Compare the body sizes and SHA-256 values with the release request, including the ABI-specific buttons on the landing page.

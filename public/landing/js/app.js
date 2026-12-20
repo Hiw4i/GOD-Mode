@@ -6,7 +6,8 @@ const LINKS = {
   windows_store: '',
   windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.2-2-setup.exe',
   android_store: '',
-  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1.apk'
+  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1-arm64-v8a.apk',
+  android_x64: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1-x86_64.apk'
 };
 const ADDR = {
   USDT: '73d8tty76NzLtXSndvL7wxcQBi2Jppx67RFpixKa8ZHr',   /* USDT on the Solana network */
@@ -166,10 +167,10 @@ const glassBudget = () => {
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || drawCount < COUNT;
   window.GLASS_TEX = weak ? { px: 1.9e6, max: 1 } : { px: 3.2e6, max: 1.5 };
 };
-async function startDownload(btn, from, origin) {
+async function startDownload(btn, from, origin, url) {
   if (dlBusy) return;
   dlBusy = true;
-  const label = device, url = LINKS[label.toLowerCase() + '_direct'], t = $('#ctaT');
+  const label = device, t = $('#ctaT');
   let finished = false;
   const finish = () => {
     if (finished) return;
@@ -334,10 +335,10 @@ cta.addEventListener('click', e => {
   if (plan === 'free') { e.preventDefault(); openPick(); }
 });
 /* Download chooser: the store page or the file itself */
-const pick = $('#pick'), optStore = $('#optStore'), optDirect = $('#optDirect');
-const STORE = { Windows: ['Microsoft Store', 'Updates automatically', 'Windows installer'], Android: ['Google Play', 'Updates automatically', 'APK file'] };
+const pick = $('#pick'), optStore = $('#optStore'), optDirect = $('#optDirect'), optDirectX64 = $('#optDirectX64');
+const STORE = { Windows: ['Microsoft Store', 'Updates automatically', 'Windows installer'], Android: ['Google Play', 'Updates automatically', 'Android APK · ARM64'] };
 let pickOpen = false, pickTimer = 0;
-const pickItems = () => [optStore, optDirect];
+const pickItems = () => [optStore, optDirect, optDirectX64].filter(option => !option.hidden);
 function fillPick() {
   const [n, s, d] = STORE[device], key = device.toLowerCase();
   pick.dataset.d = device; $('#pickT').textContent = device; $('#storeN').textContent = n; $('#storeS').textContent = s; $('#directS').textContent = d;
@@ -346,6 +347,7 @@ function fillPick() {
   if (su) optStore.href = su;
   else optStore.removeAttribute('href');
   optDirect.classList.toggle('nolink', !du); optDirect.setAttribute('aria-disabled', !du);
+  optDirectX64.hidden = device !== 'Android';
 }
 function openPick() {
   if (dlBusy || pickOpen) return;
@@ -371,13 +373,15 @@ optStore.addEventListener('click', e => {
   if (optStore.classList.contains('nolink')) { e.preventDefault(); nudge(optStore); return; }
   say($('#note'), `Opening ${STORE[device][0]}`); closePick(false);
 });
-optDirect.addEventListener('click', () => {
-  if (optDirect.classList.contains('nolink')) { nudge(optDirect); return; }
-  const GS = window.GlassSweep, from = GS ? GS.sweepFrom(optDirect, 'center') : null;
-  const rect = optDirect.getBoundingClientRect();
+function downloadFrom(option, url) {
+  if (!url) { nudge(option); return; }
+  const GS = window.GlassSweep, from = GS ? GS.sweepFrom(option, 'center') : null;
+  const rect = option.getBoundingClientRect();
   const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  closePick(false, true); void startDownload(cta, from, origin);
-});
+  closePick(false, true); void startDownload(cta, from, origin, url);
+}
+optDirect.addEventListener('click', () => downloadFrom(optDirect, LINKS[device.toLowerCase() + '_direct']));
+optDirectX64.addEventListener('click', () => downloadFrom(optDirectX64, LINKS.android_x64));
 const nudge = el => motion && el.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '-3px' }, { translate: '0' }], { duration: 360 });
 addEventListener('keydown', e => {
   if (!pickOpen) return;

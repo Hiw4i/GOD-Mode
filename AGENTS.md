@@ -15,6 +15,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Run `corepack pnpm lint`, `corepack pnpm typecheck`, and `corepack pnpm build` before release.
 - When preparing a website release, use the requested version if one is given. Otherwise choose the next SemVer version automatically from `package.json`: patch for fixes, copy, or visual polish, minor for new features or a substantial redesign, and major for a breaking change. Update `package.json` and add the matching `CHANGELOG.md` entry before running the release checks. The build generates `public/version.json` from `package.json`.
 - Keep `.github/workflows/ci.yml` aligned with the Node and pnpm versions in `package.json`; CI must pass before production deployment.
-- Follow `DEPLOY.md` for production releases. Verify the eServer deployment method, active document root, and rollback path before publishing the CI export. `deploy/deploy.ps1` is specific to the former Majordomo host.
+- Before preparing a release, read `docs/RELEASE-HANDOFF.md`, `DEPLOY.md`, and `DEPLOY-FROM-GITHUB.md`. Compare with the live release, verify the exact candidate, and prepare the release request. The hosting operator manages publication.
 - Never commit or print `deploy/credentials.ps1`, `.env*`, `deploy/deploy.log`, or `deploy/tools/`.
 - A deploy is an external production change. Run it only when the user explicitly requests deployment.

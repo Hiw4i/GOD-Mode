@@ -2,9 +2,11 @@
 
 [eServer](https://www.eserver.ru/) serves the production Next.js static export. The canonical site is [godmode.zone](https://godmode.zone/). HTTPS on `www.godmode.zone` redirects to the canonical site and preserves the path.
 
+Follow [the release handoff](docs/RELEASE-HANDOFF.md) when preparing an export for the operator.
+
 ## Build the release
 
-Set the release version in `package.json` and add the matching entry to `CHANGELOG.md`. If the release request gives no version, increment the current version using the rules in `AGENTS.md`. The build stamps `version.json` from `package.json` and the commit SHA.
+Set the release version in `package.json` and add the matching entry to `CHANGELOG.md`. If the release request gives no version, increment the current version using the rules in `AGENTS.md`. The build stamps `version.json` from `package.json` and the commit SHA. It uses the committed derived image assets. When changing source artwork, run `corepack pnpm assets:images` and commit the regenerated assets and manifest.
 
 GitHub Actions runs lint, TypeScript checks, the Premium model tests and the production build. Use the successful run for the exact commit being released. The workflow publishes the contents of `out/` as `god-mode-static-<commit-sha>`.
 
@@ -23,10 +25,10 @@ Set `NEXT_PUBLIC_SITE_URL` to `https://godmode.zone` and set the two public Supa
 
 The eServer account, deployment method and active nginx document root still need to be recorded from the authorized server or hosting panel. Identify the existing release and rollback mechanism there before uploading. The Docker configuration in this repository provides a local preview.
 
-1. Record the live `/version.json` and preserve the current release for rollback.
+1. Record the live `/version.json` and identify its original source or build for recovery.
 2. Stage the verified CI export using the existing eServer deployment method. Upload only the static export. Keep credentials and server configuration outside the artifact.
-3. Activate the staged release. If the host supports a release directory and an atomic switch, use them to keep the active site intact during upload.
-4. Verify the release over HTTPS. Restore the previous release if any check fails.
+3. Activate the staged release. Use an atomic switch if the host supports it. The operator can remove the displaced copy after switching. The VPS does not need to retain previous releases.
+4. Verify the release over HTTPS. If recovery is required after cleanup, rebuild or retrieve the previous export from its recorded source.
 
 Confirm that:
 

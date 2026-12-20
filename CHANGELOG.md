@@ -4,6 +4,13 @@ All notable changes to GOD Mode are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and the structure from
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.1] - 2026-12-20
+
+### Changed
+
+- Offer separate ARM64 and x86-64 Android downloads and keep the current Windows Setup.
+- Build the production export with the committed image assets so the release stamp identifies its source commit.
+
 ## [0.7.0] - 2026-12-19
 
 ### Changed

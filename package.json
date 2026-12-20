@@ -1,6 +1,6 @@
 {
   "name": "god-mode-landing",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "engines": {
@@ -12,7 +12,7 @@
     "version:check": "node scripts/check-version.mjs",
     "predev": "pnpm assets:images && pnpm assets:version",
     "dev": "next dev --turbopack",
-    "prebuild": "pnpm version:check && pnpm assets:images && pnpm assets:version",
+    "prebuild": "pnpm version:check && pnpm assets:version",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint .",
