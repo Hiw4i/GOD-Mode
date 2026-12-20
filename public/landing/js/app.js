@@ -4,7 +4,7 @@
    *_store = Microsoft Store / Google Play page, *_direct = the installer / .apk file itself. */
 const LINKS = {
   windows_store: '',
-  windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1-setup.exe',
+  windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.2-2-setup.exe',
   android_store: '',
   android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1.apk'
 };

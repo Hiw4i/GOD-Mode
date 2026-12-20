@@ -18,7 +18,7 @@ updates/v1/god-mode-1.0.1-1.apk
 updates/v1/god-mode-1.0.1-1-arm64-v8a.apk
 updates/v1/god-mode-1.0.1-1-x86_64.apk
 updates/v1/windows-setup.json
-updates/v1/god-mode-1.0.1-1-setup.exe
+updates/v1/god-mode-1.0.2-2-setup.exe
 landing/js/app.js            # download links filled in
 ```
 
@@ -41,5 +41,5 @@ Then upload the contents of `out/`, not the repository root, `.next/`, credentia
 
 - `https://godmode.zone/updates/v1/android.json` — HTTP 200.
 - `https://godmode.zone/updates/v1/windows-setup.json` — HTTP 200.
-- Download `god-mode-1.0.1-1.apk` and `god-mode-1.0.1-1-setup.exe` and compare their SHA-256 with the values in the manifests.
+- Download `god-mode-1.0.1-1.apk` and `god-mode-1.0.2-2-setup.exe` and compare their SHA-256 with the values in the manifests.
 - The landing page download buttons must point to those files.
