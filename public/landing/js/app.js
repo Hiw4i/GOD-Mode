@@ -2,7 +2,12 @@
 'use strict';
 /* Paste real addresses here. An empty one shows "coming soon".
    *_store = Microsoft Store / Google Play page, *_direct = the installer / .apk file itself. */
-const LINKS = { windows_store: '', windows_direct: '', android_store: '', android_direct: '' };
+const LINKS = {
+  windows_store: '',
+  windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1-setup.exe',
+  android_store: '',
+  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1.apk'
+};
 const ADDR = {
   USDT: '73d8tty76NzLtXSndvL7wxcQBi2Jppx67RFpixKa8ZHr',   /* USDT on the Solana network */
   BTC: 'bc1q88vepyde7q20hu336wax7s9fl8hp3ra0m0fxmn',

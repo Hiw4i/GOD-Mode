@@ -11,3 +11,7 @@ deploy/credentials.ps1
 deploy/tools/
 *.log
 .DS_Store
+# Release installers are deploy artifacts, not source. GitHub rejects files >100 MB.
+public/updates/v1/*.apk
+public/updates/v1/*.exe
+public/updates/v1/*.msix
