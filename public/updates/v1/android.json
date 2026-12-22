@@ -1,19 +1,19 @@
 {
   "version": "1.0.1",
-  "buildNumber": 1,
-  "file": "god-mode-1.0.1-1-arm64-v8a.apk",
+  "buildNumber": 2,
+  "file": "god-mode-1.0.1-2-arm64-v8a.apk",
   "size": 92744536,
-  "sha256": "a2d935b71286a42c115ba6d9157f027360c51bc9274f0aa678b051c8705ea73b",
+  "sha256": "b8cfec21fa1fab8216b381c926d27c4ea94ea3e226a1cd7dce2b2f1b7b4a70f3",
   "variants": {
     "arm64-v8a": {
-      "file": "god-mode-1.0.1-1-arm64-v8a.apk",
+      "file": "god-mode-1.0.1-2-arm64-v8a.apk",
       "size": 92744536,
-      "sha256": "a2d935b71286a42c115ba6d9157f027360c51bc9274f0aa678b051c8705ea73b"
+      "sha256": "b8cfec21fa1fab8216b381c926d27c4ea94ea3e226a1cd7dce2b2f1b7b4a70f3"
     },
     "x86_64": {
-      "file": "god-mode-1.0.1-1-x86_64.apk",
+      "file": "god-mode-1.0.1-2-x86_64.apk",
       "size": 94772049,
-      "sha256": "30bc5cd1d547f8c12b6b11d3518bdbda54da5ada63175c7d952edadeda6a33e8"
+      "sha256": "4da59a30f1b003b43b0728581b2222cd73344e5105b769d324544a79d33ea326"
     }
   }
 }
