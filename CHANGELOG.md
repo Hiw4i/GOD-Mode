@@ -4,6 +4,15 @@ All notable changes to GOD Mode are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and the structure from
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.3] - 2026-12-24
+
+### Changed
+
+- Add Spanish and Russian localization with automatic language detection.
+- Redesign the language selector as a compact dark pill in the footer.
+- Move the language selector to the right side of the footer next to the build version and remove the visible Language label.
+- Move the Cruel Stopwatch highlight from the protocols list to the Premium feature list in the Download section.
+
 ## [0.7.2] - 2026-12-22
 
 ### Changed
