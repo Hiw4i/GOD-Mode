@@ -237,14 +237,16 @@
     </div>
     <footer class="support-links">
       <a id="privacyDisplay" href="/privacy/">Privacy policy</a>
-      <label class="lang-select" for="langSelect"><span class="lang-select-label">Language</span>
-        <select id="langSelect" aria-label="Language">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="ru">Русский</option>
-        </select>
-      </label>
-      <a class="build-version" href="/version.json" aria-label="GOD Mode build information, {{APP_VERSION_LABEL}}">{{APP_VERSION_LABEL}}</a>
+      <div class="support-end">
+        <a class="build-version" href="/version.json" aria-label="GOD Mode build information, {{APP_VERSION_LABEL}}">{{APP_VERSION_LABEL}}</a>
+        <label class="lang-select" for="langSelect">
+          <select id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="ru">Русский</option>
+          </select>
+        </label>
+      </div>
     </footer>
   </section>
 </main>

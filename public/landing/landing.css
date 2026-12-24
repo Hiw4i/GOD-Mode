@@ -526,6 +526,7 @@ html:not(.motion, .static) .pick{display:none}
 .support-links a:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
 .support-links .build-version{text-decoration:none}
 .support-links .build-version:hover{text-decoration:underline}
+.support-links .support-end{pointer-events:auto;display:inline-flex;align-items:center;gap:12px}
 .support-links .lang-select{pointer-events:auto;display:inline-flex;align-items:center;gap:8px}
 .support-links .lang-select-label{font:500 12px/1.35 var(--text);letter-spacing:.12em;text-transform:uppercase;color:rgba(220,219,214,.6)}
 .support-links .lang-select select{appearance:none;-webkit-appearance:none;-moz-appearance:none;
