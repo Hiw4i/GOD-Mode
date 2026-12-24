@@ -6,8 +6,8 @@ const LINKS = {
   windows_store: '',
   windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.2-setup.exe',
   android_store: '',
-  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1-arm64-v8a.apk',
-  android_x64: 'https://godmode.zone/updates/v1/god-mode-1.0.1-1-x86_64.apk'
+  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-arm64-v8a.apk',
+  android_x64: 'https://godmode.zone/updates/v1/god-mode-1.0.1-x86_64.apk'
 };
 const ADDR = {
   USDT: '73d8tty76NzLtXSndvL7wxcQBi2Jppx67RFpixKa8ZHr',   /* USDT on the Solana network */
