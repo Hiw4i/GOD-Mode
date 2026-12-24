@@ -35,8 +35,8 @@ root.classList.add(motion ? 'motion' : 'static');
 let weekChart;
 function createWeekChart() {
   const chart = $('#chart'), total = $('#total'), period = $('#period');
-  const days = [['Monday', 65], ['Tuesday', 92], ['Wednesday', 48], ['Thursday', 77],
-    ['Friday', 104], ['Saturday', 30], ['Sunday', 51]];
+  const days = [[gmT('Monday'), 65], [gmT('Tuesday'), 92], [gmT('Wednesday'), 48], [gmT('Thursday'), 77],
+    [gmT('Friday'), 104], [gmT('Saturday'), 30], [gmT('Sunday'), 51]];
   const weekMinutes = days.reduce((sum, [, minutes]) => sum + minutes, 0);
   const durationText = m => m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
   const columns = 5, rows = Math.ceil(Math.max(...days.map(([, m]) => m)) / columns);
@@ -122,81 +122,17 @@ if (!motion) createWeekChart();
 
 /* ───────── one place to download: device, plan, price, button ───────── */
 const say = (el, t) => { el.textContent = t; if (motion) el.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 500, easing: OUT }); };
-const saveFile = url => { const a = document.createElement('a'); a.href = url; a.download = ''; if (new URL(url, location.href).origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener'; } a.click(); };
-let device = /android/i.test(navigator.userAgent) ? 'Android' : 'Windows', plan = 'free', tier = 'year';
-/* Download: the Liquid Glass sweep draws the page towards the button, then releases a green wave. */
-const GREEN = ['#0a8f4a', '#22d36b', '#7dffb0', '#e2fff0'];
-const SWEEP_URL = '/landing/js/sweep.js';
-let dlBusy = false, lenis = null;
-let sweepLoad = null;
-let sweepPreparation = null;
-function loadSweep() {
-  if (window.GlassSweep) return Promise.resolve(window.GlassSweep);
-  return sweepLoad ??= new Promise(resolve => {
-    const script = document.createElement('script');
-    script.src = SWEEP_URL;
-    script.async = true;
-    const complete = () => {
-      script.remove();
-      sweepLoad = null;
-      resolve(window.GlassSweep ?? null);
-    };
-    script.onload = complete;
-    script.onerror = complete;
-    document.head.appendChild(script);
-  });
-}
-function prepareSweep() {
-  return sweepPreparation ??= loadSweep().then(async sweep => {
-    if (!sweep) { sweepPreparation = null; return null; }
-    await sweep.prepareSweep?.();
-    return sweep;
-  }).catch(() => { sweepPreparation = null; return null; });
-}
-async function waitForSweep() {
-  if (!window.GlassSweep) {
-    let timeout;
-    const deadline = new Promise(resolve => { timeout = setTimeout(() => resolve(null), 2000); });
-    const sweep = await Promise.race([loadSweep(), deadline]).finally(() => clearTimeout(timeout));
-    if (!sweep) return null;
-  }
-  return prepareSweep();
-}
-/* the page copy the effect refracts is rendered at a budget that suits the machine: crisp on strong ones, light on weak ones */
-const glassBudget = () => {
-  const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || drawCount < COUNT;
-  window.GLASS_TEX = weak ? { px: 1.9e6, max: 1 } : { px: 3.2e6, max: 1.5 };
+const saveFile = url => {
+  const file = new URL(url, location.href);
+  const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+  const a = document.createElement('a');
+  a.href = local && file.hostname === 'godmode.zone' ? file.pathname : file.href;
+  a.download = '';
+  if (new URL(a.href).origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.click();
 };
-async function startDownload(btn, from, origin, url) {
-  if (dlBusy) return;
-  dlBusy = true;
-  const label = device, t = $('#ctaT');
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    btn.classList.remove('busy'); btn.classList.add('done'); t.textContent = url ? 'Download started' : 'Coming soon';
-    say($('#note'), url ? `GOD Mode for ${label}` : 'The download link is coming soon.');
-    if (url) setTimeout(() => saveFile(url), 700);
-  };
-  const reset = () => { btn.classList.remove('done', 'busy'); t.textContent = `Download for ${device}`; $('#note').textContent = ''; dlBusy = false; };
-  btn.classList.add('busy'); t.textContent = 'Preparing';
-  const sweep = motion ? await waitForSweep() : null;
-  const work = new Promise(r => setTimeout(r, 1400));
-  let played = false;
-  if (sweep) {
-    glassBudget();
-    try {
-      const source = from ?? { ...sweep.sweepFrom(btn, 'center'), at: origin };
-      played = sweep.sweepPage({ ...source, colors: GREEN, tune: { intro: 'classic' }, work, change: finish });
-    } catch { played = false; }
-  }
-  if (!played) void work.then(finish);
-  setTimeout(() => {
-    if (finished) reset();
-    else { finish(); setTimeout(reset, 1600); }
-  }, played ? 6200 : 3600);
-}
+let device = /android/i.test(navigator.userAgent) ? 'Android' : 'Windows', plan = 'premium', tier = 'year';
+let lenis = null;
 
 const chips = $$('.chip'), panels = { pc: $('#devPc'), phone: $('#devPhone') }, KIND = { Windows: 'pc', Android: 'phone' };
 const devStage = $('#devStage'), cta = $('#cta'), ctaT = $('#ctaT'), cind = $('#cind'), pind = $('#pind'), tind = $('#tind'), fnd = $('#fnd');
@@ -226,7 +162,7 @@ function syncFounders() {
 }
 function updateCta(animate) {
   const offer = tierOffer();
-  const label = plan === 'free' ? `Download for ${device}` : offer ? `Get ${offer.label} · ${offer.price}` : 'Plans unavailable';
+  const label = plan === 'free' ? gmT(`Download for ${device}`) : offer ? `Get ${offer.label} · ${offer.price}` : gmT('Plans unavailable');
   if (plan === 'premium' && offer && catalog.checkoutEnabled) {
     cta.href = `/account/?plan=${offer.id}`;
     cta.removeAttribute('aria-disabled');
@@ -234,7 +170,7 @@ function updateCta(animate) {
   } else if (plan === 'premium') {
     cta.removeAttribute('href');
     cta.setAttribute('aria-disabled', 'true');
-    $('#note').textContent = !catalog.loaded ? 'Loading plans…' : offer ? 'New purchases are currently unavailable.' : '';
+    $('#note').textContent = !catalog.loaded ? gmT('Loading plans…') : offer ? gmT('New purchases are currently unavailable.') : '';
   } else {
     cta.href = '#get';
     cta.removeAttribute('aria-disabled');
@@ -281,10 +217,12 @@ function setTier(t, animate) {
   syncFounders();
   if (plan !== 'premium') return;
   const offer = tierOffer();
-  const monthly = tierOffer('month');
-  const saving = t === 'year' && offer && monthly ? Math.round((1 - offer.priceMinor / (12 * monthly.priceMinor)) * 100) : 0;
-  setPrice(offer?.price ?? '—', offer?.period ?? '', animate);
-  $('#save').textContent = saving > 0 ? `Save ${saving}% compared with monthly` : '';
+  const yearly = t === 'year' && offer;
+  /* Yearly shows the monthly equivalent; the note gives the billed total. */
+  const price = yearly ? `$${(offer.priceMinor / 1200).toFixed(1)}` : offer?.price ?? '—';
+  const per = yearly ? '/ month' : offer?.period ?? '';
+  setPrice(price, per, animate);
+  $('#save').textContent = yearly ? `${offer.price} billed annually` : '';
   updateCta(animate);
 }
 function syncCatalog() {
@@ -335,80 +273,153 @@ cta.addEventListener('click', e => {
   if (plan === 'free') { e.preventDefault(); openPick(); }
 });
 /* Download chooser: the store page or the file itself */
-const pick = $('#pick'), optStore = $('#optStore'), optDirect = $('#optDirect'), optDirectX64 = $('#optDirectX64');
-const STORE = { Windows: ['Microsoft Store', 'Updates automatically', 'Windows installer'], Android: ['Google Play', 'Updates automatically', 'Android APK · ARM64'] };
-let pickOpen = false, pickTimer = 0;
-const pickItems = () => [optStore, optDirect, optDirectX64].filter(option => !option.hidden);
+const world = $('#world'), pick = $('#pick'), pickCard = $('#pickCard');
+const pickClose = $('.pick-x', pick), pickStatus = $('#pickStatus'), pickScrim = $('.pick-scrim', pick);
+const optStore = $('#optStore'), optDirect = $('#optDirect');
+let sweepReady;
+if (motion) {
+  const script = document.createElement('script');
+  script.src = '/landing/js/sweep.js';
+  script.async = true;
+  sweepReady = new Promise(resolve => {
+    script.onload = () => {
+      const sweep = window.GlassSweep;
+      resolve(sweep);
+      void sweep?.prepareSweep({ cardOnly: true }).catch(() => {});
+    };
+    script.onerror = () => resolve(null);
+  });
+  document.head.appendChild(script);
+}
+const STORE = { Windows: [gmT('Microsoft Store'), gmT('Updates automatically'), gmT('Windows installer')], Android: [gmT('Google Play'), gmT('Updates automatically'), gmT('Android APK')] };
+let pickOpen = false, downloadPending = false, pausedAnimations = [];
+const pickItems = () => [optStore, optDirect];
+/* Android: the ARM64 APK is the default; x86-64 devices get the x86-64 APK. */
+let androidX86 = null;
+function guessAndroidX86() {
+  return /x86_64|x86-64|amd64|i686/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
+}
+async function detectAndroidX86() {
+  if (androidX86 !== null) return androidX86;
+  let arch = '';
+  try {
+    const data = navigator.userAgentData;
+    if (data?.getHighEntropyValues) arch = (await data.getHighEntropyValues(['architecture'])).architecture || '';
+  } catch {}
+  return (androidX86 = arch ? arch === 'x86' : guessAndroidX86());
+}
+function directDownloadUrl() {
+  if (device !== 'Android') return LINKS[device.toLowerCase() + '_direct'];
+  const x86 = androidX86 ?? guessAndroidX86();
+  return x86 ? LINKS.android_x64 || LINKS.android_direct : LINKS.android_direct || LINKS.android_x64;
+}
 function fillPick() {
   const [n, s, d] = STORE[device], key = device.toLowerCase();
   pick.dataset.d = device; $('#pickT').textContent = device; $('#storeN').textContent = n; $('#storeS').textContent = s; $('#directS').textContent = d;
-  const su = LINKS[key + '_store'], du = LINKS[key + '_direct'];
+  const su = LINKS[key + '_store'];
+  const du = device === 'Android' ? LINKS.android_direct || LINKS.android_x64 : LINKS[key + '_direct'];
   optStore.classList.toggle('nolink', !su); optStore.setAttribute('aria-disabled', !su);
   if (su) optStore.href = su;
   else optStore.removeAttribute('href');
   optDirect.classList.toggle('nolink', !du); optDirect.setAttribute('aria-disabled', !du);
-  optDirectX64.hidden = device !== 'Android';
+  if (device === 'Android') void detectAndroidX86();
 }
 function openPick() {
-  if (dlBusy || pickOpen) return;
-  pickOpen = true; clearTimeout(pickTimer); fillPick();
-  pick.hidden = false; void pick.offsetWidth; pick.classList.add('on');
-  lenis?.stop(); document.querySelector('main').inert = true;
-  (pickItems().find(b => !b.classList.contains('nolink')) || $('.pick-x')).focus({ preventScroll: true });
-  if (motion && optDirect.getAttribute('aria-disabled') === 'false') {
-    requestAnimationFrame(() => { if (pickOpen) void prepareSweep(); });
-  }
+  if (pickOpen) return;
+  pickOpen = true;
+  lenis?.stop();
+  pausedAnimations = (world.getAnimations?.({ subtree: true }) ?? [])
+    .filter(animation => animation.playState === 'running');
+  pausedAnimations.forEach(animation => animation.pause());
+  root.classList.add('pick-open');
+  world.inert = true;
+  fillPick();
+  pick.inert = false;
+  pick.classList.add('on');
+  (pickItems().find(b => !b.classList.contains('nolink')) || pickClose).focus({ preventScroll: true });
 }
-function closePick(restore = true, instant) {
-  if (!pickOpen) return;
-  pickOpen = false; pick.classList.remove('on'); document.querySelector('main').inert = false; lenis?.start();
+async function closePick(restore = true) {
+  if (downloadPending || !pick.classList.replace('on', 'closing')) return;
+  pick.inert = true;
+  await Promise.allSettled((pickCard.getAnimations?.() ?? []).map(animation => animation.finished));
+  pick.classList.remove('closing');
+  root.classList.remove('pick-open');
+  world.inert = false;
+  pickOpen = false;
+  pausedAnimations.filter(animation => animation.playState === 'paused').forEach(animation => animation.play());
+  pausedAnimations = [];
+  lenis?.start();
   if (restore) cta.focus({ preventScroll: true });
-  clearTimeout(pickTimer);
-  pickTimer = setTimeout(() => { pick.hidden = true; }, instant || !motion ? 0 : 520);
-  if (instant) pick.hidden = true;
 }
 pick.addEventListener('click', e => { if (e.target.closest('[data-close]')) closePick(); });
 pick.addEventListener('pointermove', e => { const o = e.target.closest('.opt'); if (!o) return; const r = o.getBoundingClientRect(); o.style.setProperty('--px', `${e.clientX - r.left}px`); o.style.setProperty('--py', `${e.clientY - r.top}px`); });
 optStore.addEventListener('click', e => {
+  if (downloadPending) { e.preventDefault(); return; }
   if (optStore.classList.contains('nolink')) { e.preventDefault(); nudge(optStore); return; }
   say($('#note'), `Opening ${STORE[device][0]}`); closePick(false);
 });
-function downloadFrom(option, url) {
-  if (!url) { nudge(option); return; }
-  const GS = window.GlassSweep, from = GS ? GS.sweepFrom(option, 'center') : null;
-  const rect = option.getBoundingClientRect();
-  const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  closePick(false, true); void startDownload(cta, from, origin, url);
+async function playDownloadSweep(option) {
+  if (!sweepReady) return;
+  let loadDeadline;
+  const sweep = window.GlassSweep ?? await Promise.race([
+    sweepReady,
+    new Promise(resolve => { loadDeadline = setTimeout(resolve, 800); }),
+  ]).finally(() => clearTimeout(loadDeadline));
+  if (!sweep) return;
+
+  // An immediate keyboard activation can arrive during the opening transition.
+  for (const element of [pickCard, pickScrim]) {
+    for (const animation of element.getAnimations({ subtree: true })) {
+      if (animation.transitionProperty === 'opacity' || animation.transitionProperty === 'transform') {
+        animation.finish();
+      }
+    }
+  }
+  await sweep.sweepChooser({
+    card: pickCard,
+    backdrop: world,
+    scrim: pickScrim,
+    anchor: option,
+    colors: ['#0a8f4a', '#22d36b', '#7dffb0', '#e2fff0'],
+  }).catch(() => {});
 }
-optDirect.addEventListener('click', () => downloadFrom(optDirect, LINKS[device.toLowerCase() + '_direct']));
-optDirectX64.addEventListener('click', () => downloadFrom(optDirectX64, LINKS.android_x64));
+
+async function downloadFrom(option, url) {
+  if (downloadPending || !pick.classList.contains('on')) return;
+  if (!url) { nudge(option); return; }
+  downloadPending = true;
+  option.setAttribute('aria-disabled', 'true');
+  // Keep the browser download in the original click's user activation.
+  saveFile(url);
+  await playDownloadSweep(option);
+  option.classList.add('done');
+  pickStatus.textContent = gmT('Download started');
+  await new Promise(resolve => setTimeout(resolve, 650));
+  downloadPending = false;
+  await closePick();
+  option.classList.remove('done');
+  option.setAttribute('aria-disabled', 'false');
+  pickStatus.textContent = '';
+}
+optDirect.addEventListener('click', () => void downloadFrom(optDirect, directDownloadUrl()));
 const nudge = el => motion && el.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '-3px' }, { translate: '0' }], { duration: 360 });
 addEventListener('keydown', e => {
-  if (!pickOpen) return;
+  if (!pick.classList.contains('on')) return;
   if (e.key === 'Escape') { e.preventDefault(); closePick(); return; }
-  const f = [$('.pick-x'), ...pickItems()], i = f.indexOf(document.activeElement);
+  const f = [pickClose, ...pickItems()], i = f.indexOf(document.activeElement);
   if (e.key === 'Tab') { e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); return; }
   if (/^Arrow(Down|Up)$/.test(e.key)) { e.preventDefault(); const o = pickItems(), j = o.indexOf(document.activeElement); o[(j + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length].focus(); return; }
   if (/^(PageUp|PageDown|Home|End| |ArrowLeft|ArrowRight)$/.test(e.key) && !document.activeElement.matches('.opt,.pick-x')) e.preventDefault();
 }, true);
 selectDevice(device, true);
 setTier(['year', 'month', 'lifetime'].find(id => tierOffer(id)) ?? 'year', false);
-setPlan('free', false);
+setPlan('premium', false);
 new MutationObserver(syncCatalog).observe(catalogData, { attributeFilter: ['data-catalog'] });
 addEventListener('resize', () => placeAll(true));
 document.fonts?.ready.then(() => placeAll(true));
 
-function preloadDownloadAssets() {
+function preloadDeviceImages() {
   const preload = () => {
-    if (motion && (LINKS.windows_direct || LINKS.android_direct)) {
-      const script = document.createElement('link');
-      script.rel = 'preload';
-      script.as = 'script';
-      script.href = SWEEP_URL;
-      script.fetchPriority = 'low';
-      document.head.appendChild(script);
-    }
-
     for (const img of $$('#devStage img')) {
       if (img.loading === 'lazy') {
         img.fetchPriority = 'low';
@@ -420,8 +431,8 @@ function preloadDownloadAssets() {
   if ('requestIdleCallback' in window) requestIdleCallback(preload);
   else setTimeout(preload, 300);
 }
-if (document.readyState === 'complete') preloadDownloadAssets();
-else addEventListener('load', preloadDownloadAssets, { once: true });
+if (document.readyState === 'complete') preloadDeviceImages();
+else addEventListener('load', preloadDeviceImages, { once: true });
 
 /* support: the coin shows the way to give (front: Donate, back: Crypto); the address appears with a Copy button */
 const gtabs = $$('.gtab'), gpanes = $$('.gpane'), gind = $('#gind'), coind = $('#coind'), coinBs = $$('.coinb'), addrEl = $('#addr'), copyB = $('#copy'), addrBox = $('#addrBox'), copyT = $('#copyT');
@@ -446,8 +457,8 @@ function setCoin(c, animate) {
   coinBs.forEach(b => { const on = b.dataset.c === c; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
   placeInd(coind, $('.coinb.sel'), !animate);
   const a = ADDR[c];
-  clearTimeout(copyTimer); copyB.classList.remove('done'); addrBox.classList.remove('ok'); copyT.textContent = 'Copy';
-  addrEl.textContent = a || 'Address coming soon'; addrEl.title = a || ''; addrEl.style.maxWidth = a ? `${Math.ceil(a.length / 2) + .5}ch` : ''; addrEl.classList.toggle('none', !a); copyB.disabled = !a;
+  clearTimeout(copyTimer); copyB.classList.remove('done'); addrBox.classList.remove('ok'); copyT.textContent = gmT('Copy');
+  addrEl.textContent = a || gmT('Address coming soon'); addrEl.title = a || ''; addrEl.style.maxWidth = a ? `${Math.ceil(a.length / 2) + .5}ch` : ''; addrEl.classList.toggle('none', !a); copyB.disabled = !a;
   $('#net').textContent = NET[c];
   $('#note2').textContent = '';
   if (animate && motion) addrEl.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 520, easing: OUT });
@@ -468,9 +479,9 @@ coinEl.addEventListener('click', () => { spinCoin(spinDeg + 360, 1400); sparks(1
 copyB.addEventListener('click', () => {
   const a = ADDR[coin]; if (!a) return;
   const done = () => {
-    copyB.classList.add('done'); copyT.textContent = 'Copied'; addrBox.classList.add('ok'); say($('#note2'), `${coin} address copied.`);
+    copyB.classList.add('done'); copyT.textContent = gmT('Copied'); addrBox.classList.add('ok'); say($('#note2'), `${coin} ${gmT('address copied.')}`);
     spinCoin(spinDeg + 360, 1300); sparks(16);
-    clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyB.classList.remove('done'); copyT.textContent = 'Copy'; addrBox.classList.remove('ok'); }, 2000);
+    clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyB.classList.remove('done'); copyT.textContent = gmT('Copy'); addrBox.classList.remove('ok'); }, 2000);
   };
   if (navigator.clipboard) navigator.clipboard.writeText(a).then(done, () => say($('#note2'), a));
   else say($('#note2'), a);
@@ -481,7 +492,7 @@ addEventListener('resize', placeGive);
 document.fonts?.ready.then(placeGive);
 
 /* routines: a day on a dial; the hand moves on its own, and the pointer can take it */
-const RT = [[9, 11.5, 'Math'], [14, 16, 'Code'], [20, 21.5, 'Reading']];
+const RT = [[9, 11.5, gmT('Math')], [14, 16, gmT('Code')], [20, 21.5, gmT('Reading')]]; 
 const rtAct = $('#rtAct'), rtEl = $('#rt'), rtHand = $('#rtHand'), rtTime = $('#rtTime'), rtState = $('#rtState');
 const polar = (r, a) => [(200 + r * Math.sin(a)).toFixed(1), (200 - r * Math.cos(a)).toFixed(1)];
 const ARC = RT.map(([a, b]) => [((b - a) / 24 * 100 - 2).toFixed(2), (-(a / 24 * 100 + 1)).toFixed(2)]);
@@ -764,7 +775,7 @@ const pingsBox = $('#pings');
 const spots = small
   ? [[16,13],[82,17],[90,34],[11,75],[84,79],[30,90],[63,10]]
   : [[12,22],[24,68],[18,45],[31,13],[78,17],[88,40],[72,74],[84,65],[10,82],[66,9],[37,87],[92,86],[6,56],[70,31]];
-const LABELS = ['New notification', '3 new messages', '@you was mentioned', 'Sale ends today', 'Someone liked your photo', 'New episode available', 'Reminder: call back', 'Breaking news'];
+const LABELS = [gmT('New notification'), gmT('3 new messages'), gmT('@you was mentioned'), gmT('Sale ends today'), gmT('Someone liked your photo'), gmT('New episode available'), gmT('Reminder: call back'), gmT('Breaking news')];
 let pingsOn = false;
 const pings = spots.map(([x, y], i) => {
   const el = document.createElement('div');
@@ -835,8 +846,14 @@ function resize(force) {
   lastP = -1;
   measureHero();
 }
-let resizeQueued = 0;
-addEventListener('resize', () => { cancelAnimationFrame(resizeQueued); resizeQueued = requestAnimationFrame(() => resize()); });
+let resizeQueued = 0, resizePending = false;
+addEventListener('resize', () => {
+  cancelAnimationFrame(resizeQueued);
+  resizeQueued = requestAnimationFrame(() => {
+    resizePending = pickOpen;
+    if (!resizePending) resize();
+  });
+});
 
 /* ───────── smooth scroll with a gentle snap ───────── */
 let snapTimer = 0, travelTimer = 0, touching = false, travelling = false;
@@ -998,8 +1015,8 @@ const slide = (els, gap = 70, delay = 150) => els.forEach((el, i) => el.animate(
   [{ opacity: 0, translate: '0 28px' }, { opacity: 1, translate: '0 0' }],
   { duration: 900, delay: delay + i * gap, easing: OUT, fill: 'backwards' }));
 
-const PAIRS = [['Math', 'Rain'], ['Writing', 'Brown noise'], ['Code', 'Binaural'], ['Reading', 'Silence']];
-const BLOCKS = [['yt', 'YouTube', 'Android app', 0], ['yt', 'youtube.com', 'Chrome · Windows', 1], ['ig', 'Instagram', 'Android app', 0], ['tt', 'tiktok.com', 'Chrome · Android', 1], ['ig', 'instagram.com', 'Brave · Android', 1]]
+const PAIRS = [[gmT('Math'), gmT('Rain')], [gmT('Writing'), gmT('Brown noise')], [gmT('Code'), gmT('Binaural')], [gmT('Reading'), gmT('Silence')]]; 
+const BLOCKS = [['yt', 'YouTube', gmT('Android app'), 0], ['yt', 'youtube.com', gmT('Chrome · Windows'), 1], ['ig', 'Instagram', gmT('Android app'), 0], ['tt', 'tiktok.com', gmT('Chrome · Android'), 1], ['ig', 'instagram.com', gmT('Brave · Android'), 1]]
   .map(([icon, ...details]) => [`/landing/img/${icon}.webp`, ...details]);
 ['yt', 'ig', 'tt'].forEach(n => { new Image().src = `/landing/img/${n}.webp`; });
 const ico = $('#appIco'), bName = $('#bName'), bWhere = $('#bWhere');
@@ -1096,9 +1113,8 @@ function layoutActs(p) {
   if (!bg) document.body.style.background = r2 > view.max * .5 ? '#4a1507' : r1 > view.max * .5 ? '#0a0a0a' : '#e8e8ee';
 }
 
-/* The particle world. It lives in its own function so that it can also be drawn again on demand: a WebGL canvas that was
-   drawn in an earlier task reads back as an empty buffer, so whoever copies it (the Download page-sweep snapshot) asks for a fresh frame first. */
-let glArgs = null;
+/* The particle world. */
+let lastDraw;
 function drawGL(p, opening, idle) {
   if (!(bg && fx)) return;
   const open = (opening < .5 ? 8 * opening ** 4 : 1 - Math.pow(-2 * opening + 2, 4) / 2) * view.max;
@@ -1137,12 +1153,21 @@ function drawGL(p, opening, idle) {
   gl.uniform1f(u.uAp2, r2);
   gl.drawArrays(gl.POINTS, 0, drawCount);
 }
-canvas.glassBeforePaint = () => { if (glArgs) drawGL(glArgs[0], glArgs[1], glArgs[2]); };
+// The sweep samples the last frozen frame after WebGL has presented it.
+canvas.glassBeforePaint = () => { if (lastDraw) drawGL(...lastDraw); };
 
 function frame(now) {
   requestAnimationFrame(frame);
-  lenis?.raf(now);
   const raw = now - prev; prev = now;
+  if (pickOpen) {
+    born += raw;
+    return;
+  }
+  if (resizePending) {
+    resizePending = false;
+    resize();
+  }
+  lenis?.raf(now);
   const dt = Math.min(raw / 1000, .05);
   time += dt;
   const p = clamp(scrollY / view.unit, 0, LAST);
@@ -1240,7 +1265,7 @@ function frame(now) {
     curDot.style.transform = `translate3d(${mouse.x}px,${mouse.y}px,0)`;
   }
 
-  glArgs = [p, opening, idle];
+  lastDraw = [p, opening, idle];
   drawGL(p, opening, idle);
 
   /* quality follows the real frame time */

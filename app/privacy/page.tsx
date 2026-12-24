@@ -127,6 +127,13 @@ export default function PrivacyPage() {
               </svg>
               Back home
             </a>
+            <label className="lang-select" htmlFor="langSelect">
+              <select id="langSelect" aria-label="Language" defaultValue="en">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="ru">Русский</option>
+              </select>
+            </label>
           </footer>
         </main>
         <div className="privacy-cursor" aria-hidden="true" />

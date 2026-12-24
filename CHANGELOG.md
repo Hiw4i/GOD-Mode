@@ -4,6 +4,16 @@ All notable changes to GOD Mode are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and the structure from
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.2] - 2026-12-22
+
+### Changed
+
+- Show one Direct download button per platform. On Android it selects the ARM64 or x86-64 APK from the device.
+- Open the Download section on Premium with the Year plan. Show the Year plan as a monthly equivalent and the "$29 billed annually" note.
+- Update the Free and Premium feature lists in the Download section.
+- Highlight the Cruel Stopwatch title in the protocols list.
+- Match the download chooser sweep to the original animation: keep a light center pull, make the pull-in slower, slightly slower wave, slightly stronger distortion.
+
 ## [0.7.1] - 2026-12-20
 
 ### Changed

@@ -215,6 +215,23 @@ body:has(.privacy-page) {
     text-transform: uppercase;
 }
 .privacy-end time { opacity: .6; }
+.privacy-page .lang-select { display: inline-flex; align-items: center; }
+.privacy-page .lang-select select {
+    appearance: none; -webkit-appearance: none; -moz-appearance: none;
+    background: rgba(220, 219, 214, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='rgba(220,219,214,.7)' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+    border: 1px solid rgba(220, 219, 214, .22);
+    color: var(--bone);
+    font: 500 12px/1 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 8px 30px 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color .3s var(--out), background-color .3s var(--out);
+}
+.privacy-page .lang-select select:hover { border-color: rgba(220, 219, 214, .45); background-color: rgba(220, 219, 214, .1); }
+.privacy-page .lang-select select:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+.privacy-page .lang-select select option { background: #1a1a1a; color: var(--bone); }
 
 .privacy-page .privacy-home {
     position: relative;

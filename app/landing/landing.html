@@ -15,7 +15,7 @@
         <h1 class="mark" aria-label="GOD Mode"><span class="l" aria-hidden="true">G<span class="eye"><i class="pupil"></i></span>D</span><span class="l" aria-hidden="true">Mode</span></h1>
       </div></div>
     </div>
-    <p class="hero-sub">Focus is the new currency.</p>
+    <p class="hero-sub">Make deep focus a habit.</p>
     <a class="btn solid-dark hero-cta" id="goGet" href="#get">Download <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <div class="cue" aria-hidden="true"></div>
   </section>
@@ -96,7 +96,7 @@
           <g id="rtTicks"></g>
           <g class="hand" id="rtHand"><line x1="200" y1="200" x2="200" y2="50"/><circle class="hring" cx="200" cy="50" r="7"/><circle class="head" cx="200" cy="50" r="6"/></g>
         </svg>
-        <div class="rt-mid"><p class="rt-time" id="rtTime">09:00</p><p class="rt-state"><i></i><span id="rtState">Free</span></p></div>
+        <div class="rt-mid"><p class="rt-time" id="rtTime">09:00</p><p class="rt-state"><i></i><span id="rtState" data-i18n="rt_free">Free</span></p></div>
       </div>
     </div>
   </section>
@@ -150,36 +150,38 @@
         </div>
         <div class="pcards" role="radiogroup" aria-label="Choose a plan" id="pcards">
           <i class="ind pill nt" id="pind"></i>
-          <button class="pcard" role="radio" aria-checked="true" data-p="free">Free</button>
-          <button class="pcard" role="radio" aria-checked="false" tabindex="-1" data-p="premium">Premium</button>
+          <button class="pcard" role="radio" aria-checked="false" tabindex="-1" data-p="free" data-i18n="plan_free">Free</button>
+          <button class="pcard" role="radio" aria-checked="true" data-p="premium">Premium</button>
         </div>
         <div class="panel">
           <div class="ptop">
             <p class="price" id="priceBox"><span id="price">$0</span><small id="per"></small></p>
-            <div class="tabs off" id="tabs" role="group" aria-label="Billing period"><i class="ind line gold nt" id="tind"></i><button class="tab" type="button" data-t="month" aria-pressed="false">Month</button><button class="tab" type="button" data-t="year" aria-pressed="true">Year</button><button class="tab" type="button" data-t="lifetime" aria-pressed="false">Lifetime</button></div>
+            <div class="tabs" id="tabs" role="group" aria-label="Billing period"><i class="ind line gold nt" id="tind"></i><button class="tab" type="button" data-t="month" aria-pressed="false">Month</button><button class="tab" type="button" data-t="year" aria-pressed="true">Year</button><button class="tab" type="button" data-t="lifetime" aria-pressed="false">Lifetime</button></div>
           </div>
           <div class="sv">
             <p class="save" id="save"></p>
             <div class="fnd" id="fnd"><i class="fbar"><b id="fbar"></b></i><p class="flab" id="flab"></p></div>
           </div>
           <div class="lists">
-            <ul class="list sel" data-p="free">
-              <li>Focus stopwatch with daily quests</li>
-              <li>Last 4 weeks of statistics</li>
-              <li>Sync across devices, no ads</li>
+            <ul class="list" data-p="free">
+              <li>Focus stopwatch &amp; daily quests</li>
+              <li>4-week focus history</li>
+              <li>Cross-device sync, no ads</li>
             </ul>
-            <ul class="list" data-p="premium">
+            <ul class="list sel" data-p="premium">
               <li>Full focus history and statistics</li>
-              <li>Cruel Stopwatch, unlimited blocking</li>
-              <li>Websites, themes, music and more</li>
+              <li><b class="hi">Cruel Stopwatch</b> — no bypassing blocks mid-session</li>
+              <li>Block distracting apps &amp; websites without limits</li>
+              <li>Exclusive themes &amp; focus soundscapes</li>
+              <li>Personalized approaches to help you build lasting habits.</li>
             </ul>
           </div>
         </div>
         <a class="btn solid go" id="cta" href="#"><span id="ctaT">Download for Windows</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="linkbtn off" id="manage" href="/account/">Already have Premium? Manage your account</a>
+        <a class="linkbtn" id="manage" href="/account/">Already have Premium? Manage your account</a>
         <p class="note" id="note" role="status"></p>
       </div>
-      <div class="devstage" id="devStage" data-plan="free">
+      <div class="devstage" id="devStage" data-plan="premium">
         <div class="dev" id="devPhone" hidden role="img" aria-label="GOD Mode on Android: the focus stopwatch and the level screen">
           <div class="ph back"><img src="/landing/img/phone-progress.webp" width="380" height="808" alt="" loading="lazy" decoding="async"></div>
           <div class="ph front"><img src="/landing/img/app-android.webp" width="576" height="1234" alt="" loading="lazy" decoding="async"></div>
@@ -235,6 +237,13 @@
     </div>
     <footer class="support-links">
       <a id="privacyDisplay" href="/privacy/">Privacy policy</a>
+      <label class="lang-select" for="langSelect"><span class="lang-select-label">Language</span>
+        <select id="langSelect" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="ru">Русский</option>
+        </select>
+      </label>
       <a class="build-version" href="/version.json" aria-label="GOD Mode build information, {{APP_VERSION_LABEL}}">{{APP_VERSION_LABEL}}</a>
     </footer>
   </section>
@@ -242,9 +251,9 @@
 <div class="pings" id="pings" aria-hidden="true"></div>
 </div>
 
-<div class="pick" id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickT">
+<div class="pick" id="pick" inert role="dialog" aria-modal="true" aria-labelledby="pickT">
   <div class="pick-scrim" data-close></div>
-  <div class="pick-card" id="pickCard">
+  <div class="pick-card" id="pickCard" data-lenis-prevent>
     <button class="pick-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <h2 class="pick-t" id="pickT">Windows</h2>
     <div class="opts" id="opts">
@@ -258,15 +267,10 @@
         <span class="oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="ot"><b>Direct download</b><i id="directS">Windows installer</i></span>
         <em class="soon">Soon</em>
-        <svg class="oa" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button class="opt" id="optDirectX64" hidden data-k="direct" type="button">
-        <span class="oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="ot"><b>Direct download</b><i>Android APK · x86-64</i></span>
-        <em class="soon">Soon</em>
-        <svg class="oa" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="oa" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v9M4 8.5l4 4 4-4"/><path class="download-check" d="M3 8.5l3.5 3.5L13 4.5"/></svg>
       </button>
     </div>
+    <span class="pick-status" id="pickStatus" role="status"></span>
   </div>
 </div>
 <div id="track" aria-hidden="true"></div>

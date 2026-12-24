@@ -6,9 +6,8 @@ GOD Mode is a cinematic one-page product site built with Next.js App Router, Rea
 
 ## Requirements
 
-- Node.js 24.x
+- Node.js and pnpm from [package.json](package.json)
 - Corepack
-- pnpm 11.24.0 (declared in `package.json`)
 
 ## Local development
 
@@ -37,7 +36,10 @@ validate release metadata independently.
 
 ## Continuous integration
 
-GitHub Actions runs on every push and pull request to `main`. The workflow uses Node.js 24 LTS and the pinned pnpm version, validates peer dependencies, runs lint and TypeScript checks, builds the static export, and stores `out/` as a seven-day build artifact. Dependabot checks npm packages and GitHub Actions weekly. npm patch and minor updates are grouped automatically; major npm upgrades are reviewed and tested manually to avoid incompatible peer dependency combinations.
+The [CI workflow](.github/workflows/ci.yml) defines its triggers, SDK versions,
+checks and artifact retention. It builds the static export and uploads it
+for the hosting operator. [Dependabot configuration](.github/dependabot.yml)
+defines the dependency update schedule and grouping.
 
 ## Project structure
 

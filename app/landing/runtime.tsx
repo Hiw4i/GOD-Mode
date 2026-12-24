@@ -25,6 +25,7 @@ export function LandingRuntime({ initialCatalog }: { initialCatalog: PremiumCata
         foundersLimit: FOUNDERS_LIMIT,
         loaded,
       })} />
+      <Script src="/landing/i18n.js" strategy="beforeInteractive" />
       <Script
         src="/landing/js/lenis.min.js"
         onReady={() => setScrollScriptReady(true)}

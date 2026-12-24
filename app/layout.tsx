@@ -3,6 +3,7 @@ import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { APP_VERSION } from "@/lib/version";
+import { LangApplier } from "@/components/lang-applier";
 
 const spaceGrotesk = localFont({
   src: "./fonts/space-grotesk-latin.woff2",
@@ -52,6 +53,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Script id="weak-device-detect" strategy="beforeInteractive">
           {`try{var n=navigator,c=n.hardwareConcurrency||8,m=n.deviceMemory||8;if(c<=2||(c<=4&&m<=4)){document.documentElement.setAttribute('data-no-blur','')}}catch(e){}`}
         </Script>
+        <Script src="/landing/i18n.js" strategy="beforeInteractive" />
+        <LangApplier />
         {children}
       </body>
     </html>

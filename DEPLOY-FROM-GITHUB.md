@@ -1,19 +1,14 @@
-# Deploying GOD Mode from GitHub
+# Prepare the GitHub export
 
-Use the exact commit and Actions artifact named in the [release handoff](docs/RELEASE-HANDOFF.md). eServer serves the static export for godmode.zone. The old Majordomo deployment script is for reference.
-
-## Get the export
-
-- Download `god-mode-static-<commit-sha>` from the exact successful Actions run in the handoff. Compare the ZIP size and SHA-256 before extraction.
-- CI checks out Git LFS and uploads the contents of `out/`. If a replacement export is needed, request a new CI artifact and record its ID and hash.
-- Publish only the extracted static files. Keep the delivery ZIP outside the public directory.
-
-## Distribution files
-
-- `updates/v1/android.json` lists the ARM64 (`arm64-v8a`) and x86-64 (`x86_64`) APKs. The top-level fields refer to the ARM64 APK for clients reading the original manifest format.
-- `updates/v1/windows-setup.json` identifies the current Windows Setup.
-- `landing/js/app.js` contains the download links. Verify each file against the corresponding manifest and handoff.
-
-## Publish and verify
-
-Follow [the eServer guide](DEPLOY.md) for staging and switching. After publishing, check the deployed version, both JSON endpoints and the three direct downloads. Compare the body sizes and SHA-256 values with the release request, including the ABI-specific buttons on the landing page.
+1. Set the version and changelog per [AGENTS.md](AGENTS.md). If source artwork
+   changes, regenerate and commit derived assets with `corepack pnpm assets:images`.
+2. Let [CI](.github/workflows/ci.yml) build the exact release commit with LFS.
+   Download its `god-mode-static-<commit-sha>` and verify the original ZIP size
+   and SHA-256 against GitHub metadata. A rerun or replacement gets a new
+   artifact ID and handoff.
+3. In the ZIP, check `version.json`, the static pages and their resources.
+   Compare `updates/v1/android.json`, `updates/v1/windows-setup.json` and the
+   links in `landing/js/app.js` with every delivered installer. Check sizes,
+   hashes, versions, architecture and signature status.
+4. Send [the completed handoff](docs/RELEASE-HANDOFF.md) to the operator.
+   [DEPLOY.md](DEPLOY.md) covers staging, switching and checks over HTTPS.

@@ -10,11 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # GOD Mode project rules
 
-- Production serves the static export over HTTPS from eServer. Preserve `output: "export"`, `trailingSlash: true`, and `images.unoptimized: true`.
-- Before changing Next.js code or configuration, read the relevant installed guide in `node_modules/next/dist/docs/`.
-- Run `corepack pnpm lint`, `corepack pnpm typecheck`, and `corepack pnpm build` before release.
-- When preparing a website release, use the requested version if one is given. Otherwise choose the next SemVer version automatically from `package.json`: patch for fixes, copy, or visual polish, minor for new features or a substantial redesign, and major for a breaking change. Update `package.json` and add the matching `CHANGELOG.md` entry before running the release checks. The build generates `public/version.json` from `package.json`.
-- Keep `.github/workflows/ci.yml` aligned with the Node and pnpm versions in `package.json`; CI must pass before production deployment.
-- Before preparing a release, read `docs/RELEASE-HANDOFF.md`, `DEPLOY.md`, and `DEPLOY-FROM-GITHUB.md`. Compare with the live release, verify the exact candidate, and prepare the release request. The hosting operator manages publication.
-- Never commit or print `deploy/credentials.ps1`, `.env*`, `deploy/deploy.log`, or `deploy/tools/`.
-- A deploy is an external production change. Run it only when the user explicitly requests deployment.
+- Read the installed Next.js guide before changing framework code. Preserve the static-export settings in `next.config.ts`.
+- Prefer the newest stable dependency version compatible with the supported platforms, Node and peer dependencies. Review required migrations and verify affected behavior.
+- Put changing values in the manifest, workflow or configuration that controls them. Link to it from the docs and keep each rule in one place. Date audit records.
+- For a site release, update `package.json` and `CHANGELOG.md` together. Use the requested version, or apply SemVer if none was specified. Follow the [GitHub export guide](DEPLOY-FROM-GITHUB.md) and [handoff](docs/RELEASE-HANDOFF.md).
+- Explain conflicts with the operator audit and follow the GOD Mode owner's decision. The operator manages production. Publish only with the user's authorization.
+- Keep credentials, deployment logs and local tools out of Git and public artifacts. Never print secrets.

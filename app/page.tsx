@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   icons: { icon: "/landing/img/icon.webp" },
   openGraph: {
     title: "GOD Mode",
-    description: "Focus is the new currency.",
+    description: "Make deep focus a habit.",
     type: "website",
     images: [{ url: "/og-god-mode.png", width: 1200, height: 630, alt: "GOD Mode" }],
   },

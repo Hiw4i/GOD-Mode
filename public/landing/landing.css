@@ -11,11 +11,11 @@
   --out:cubic-bezier(.16,1,.3,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);scrollbar-gutter:stable}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-.touch-paging:not(:has(#pick.on)),.touch-paging:not(:has(#pick.on)) body{touch-action:pan-x pinch-zoom}
-.touch-paging:has(#pick.on){overflow:hidden}
+.touch-paging:not(.pick-open),.touch-paging:not(.pick-open) body{touch-action:pan-x pinch-zoom}
+html.pick-open{overflow:hidden}
 .touch-paging .rt{touch-action:pinch-zoom}
 body{background:var(--black);color:var(--black);font-family:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 ::selection{background:var(--rust);color:#fff}
@@ -112,6 +112,7 @@ h1,h2{font-weight:700}
 .protocols .gain{font-size:14px;font-weight:700;opacity:.68;transition:opacity .4s}
 .protocols .on .gain{opacity:1}
 .protocols b{display:block;font-size:clamp(18px,2.2vw,24px);line-height:1.1}
+.protocols b.hi,.lists b.hi,.list b.hi{color:var(--gold);font-weight:800}
 .protocols .d{display:block;font-size:13px;line-height:1.25;opacity:.72;margin-top:5px}
 
 /* blocker */
@@ -329,18 +330,10 @@ h1,h2{font-weight:700}
 .feats li::before{transition:scale .4s cubic-bezier(.3,1.7,.4,1)}
 .feats li:hover{translate:8px 0}
 .feats li:hover::before{scale:1.6}
-@keyframes spin{to{transform:rotate(360deg)}}
 /* nothing runs on a screen that is not in focus */
 .act.away,.act.away *,.act.away *::before,.act.away *::after{animation-play-state:paused!important}
 .pings.off .ping i{animation-play-state:paused}
 
-/* download button states: the effect itself is the Liquid Glass sweep (sweep.js) */
-.btn.go.busy,.btn.go.done{pointer-events:none}
-.btn.go.busy svg,.btn.go.done svg{display:none}
-.btn.go.busy::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;order:2}
-.btn.go.done{background:#22d36b;color:#04210f;border-color:#22d36b}
-.btn.go.done::after{display:none}
-.btn.go.done::before{content:"";width:18px;height:18px;order:2;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .aperture{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:var(--pad-l);width:34px;height:34px;z-index:5;color:var(--black);pointer-events:none;transition:color .3s}
 .aperture circle{fill:none;stroke:currentColor}
 .aperture .dot{fill:currentColor;stroke:none}
@@ -365,8 +358,8 @@ h1,h2{font-weight:700}
 .cur{width:38px;height:38px;margin:-19px;border:1.5px solid currentColor}
 .cur-dot{width:6px;height:6px;margin:-3px;background:currentColor}
 @media (hover:hover) and (pointer:fine){
-  html.motion,html.motion a,html.motion button{cursor:none}
-  html.motion .cur,html.motion .cur-dot{display:block}
+  html.motion:not(.pick-open),html.motion:not(.pick-open) a,html.motion:not(.pick-open) button{cursor:none}
+  html.motion:not(.pick-open) .cur,html.motion:not(.pick-open) .cur-dot{display:block}
 }
 
 @media (max-width:820px){
@@ -454,14 +447,15 @@ h1,h2{font-weight:700}
 
 /* reduced motion: a plain scrolling page */
 /* download chooser: store or direct file */
-.pick{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px var(--pad-r) 16px var(--pad-l);color:var(--bone);visibility:hidden;transition:visibility 0s .55s}
-.pick.on{visibility:visible;transition-delay:0s}
-.pick-scrim{position:absolute;inset:0;background:rgba(8,3,2,.58);-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);opacity:0;transition:opacity .45s var(--out)}
+.pick{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px var(--pad-r) 16px var(--pad-l);color:var(--bone);visibility:hidden}
+.pick.on,.pick.closing{visibility:visible}
+.pick-scrim{position:absolute;inset:0;background:rgba(8,3,2,.58);opacity:0;transition:opacity .24s var(--out)}
+.pick:is(.on,.closing) .pick-scrim{-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15)}
 .pick.on .pick-scrim{opacity:1}
-.pick-card{position:relative;width:min(440px,100%);padding:30px 22px 22px;border-radius:30px;background:linear-gradient(180deg,rgba(30,22,20,.92),rgba(16,12,11,.94));
+.pick-card{position:relative;width:min(440px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:30px 22px 22px;border-radius:30px;background:linear-gradient(180deg,rgba(30,22,20,.92),rgba(16,12,11,.94));
   box-shadow:0 0 0 1px rgba(220,219,214,.16),0 60px 120px -30px #000,0 0 90px -30px rgba(212,69,26,.5);
-  opacity:0;transform:translateY(22px) scale(.965);filter:blur(8px);transition:opacity .4s var(--out),transform .6s var(--out),filter .5s var(--out)}
-.pick.on .pick-card{opacity:1;transform:none;filter:none}
+  opacity:0;transform:translateY(22px) scale(.965);transition:opacity .24s var(--out),transform .36s var(--out)}
+.pick.on .pick-card{opacity:1;transform:none}
 .pick-t{font:800 clamp(44px,9vh,64px)/.9 var(--display);text-transform:uppercase;letter-spacing:.005em;margin:0 0 22px 6px;padding-right:44px}
 .pick-x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(220,219,214,.22);background:none;color:inherit;display:grid;place-items:center;cursor:pointer;transition:transform .5s var(--out),background .3s,border-color .3s}
 .pick-x svg{width:14px;height:14px}
@@ -501,6 +495,13 @@ h1,h2{font-weight:700}
 .opt.nolink:hover{box-shadow:inset 0 0 0 1px rgba(220,219,214,.14)}
 .opt.nolink:hover::before{opacity:0}
 .opt.nolink:hover .oi::after{animation:none}
+.pick-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.opt.done{background:#22d36b;color:#04210f}
+.opt.done::before,.opt.done .oi::after{display:none}
+.opt.done .oi{box-shadow:inset 0 0 0 1.5px currentColor}
+.opt[data-k=direct].done .oa{opacity:1;transform:none}
+.download-check,.opt.done .oa path:first-child{display:none}
+.opt.done .download-check{display:block}
 @media (max-width:640px){
   .pick{place-items:end center;padding:0}
   .pick-card{width:100%;border-radius:28px 28px 0 0;padding:26px 16px max(18px,env(safe-area-inset-bottom,0px));transform:translateY(40px)}
@@ -525,5 +526,14 @@ html:not(.motion, .static) .pick{display:none}
 .support-links a:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
 .support-links .build-version{text-decoration:none}
 .support-links .build-version:hover{text-decoration:underline}
+.support-links .lang-select{pointer-events:auto;display:inline-flex;align-items:center;gap:8px}
+.support-links .lang-select-label{font:500 12px/1.35 var(--text);letter-spacing:.12em;text-transform:uppercase;color:rgba(220,219,214,.6)}
+.support-links .lang-select select{appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  background:rgba(220,219,214,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='rgba(220,219,214,.7)' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border:1px solid rgba(220,219,214,.22);color:var(--bone);font:500 13px/1.35 var(--text);padding:7px 32px 7px 14px;border-radius:999px;cursor:pointer;
+  transition:border-color .3s var(--out),background-color .3s var(--out),color .3s}
+.support-links .lang-select select:hover{border-color:rgba(220,219,214,.45);background-color:rgba(220,219,214,.1)}
+.support-links .lang-select select:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+.support-links .lang-select select option{background:#1a1a1a;color:var(--bone)}
 .tab:disabled{opacity:.35;cursor:default}
 .btn.go[aria-disabled=true]{opacity:.65;cursor:default}
