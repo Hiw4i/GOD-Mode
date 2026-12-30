@@ -16,32 +16,43 @@
 содержит `.dirty`, зафиксируй изменённые входные файлы. Укажи владельца для
 отложенных проверок и серверных изменений. В запросе приведи:
 
-```yaml
-status: ready for intake or blocked
-project:
-domain:
-production_base:
-branch:
-commit:
-comparison:
-changes:
-replaces:
-site_version:
-android:
-windows:
-ci:
-attempt:
-artifact:
-artifact_name:
-expiry_utc:
-zip_sha256:
-zip_bytes:
-export:
-files: # Each entry includes path, purpose, bytes, SHA-256 and signature status.
-checks:
-hosting_changes:
-external_changes:
-recovery:
-after_publication:
-blockers:
+```text
+Заявка на выкладку (сервер):
+
+- Проект: website GOD Mode
+- Репозиторий: Hiw4i/GOD-Mode
+- Ветка: main
+- Коммит: <short sha>
+- Версия сайта: <site version>
+- Версия Windows-приложения в релизе: <version> (установщик: <file>)
+- Версия Android в релизе: <version> build <build> (APK: <arm64 file> / <x64 file>)
+
+Основные изменения в этом релизе:
+- ...
+
+Проверки:
+- pnpm lint — успешно.
+- pnpm typecheck — успешно.
+- pnpm build — успешно.
+- node --check public/landing/i18n.js и public/landing/js/app.js — успешно.
+- Git LFS-объекты запушены (N/N).
+```
+
+Также укажи артефакт CI, его размер, SHA-256, срок действия и ссылку на
+скачивание, а также хеши и размеры всех выкладываемых файлов.
+
+## Отчёт о выкладке на GitHub
+
+После передачи заявки агент должен опубликовать отчёт о выкладке на GitHub:
+issue, комментарий к PR или release note с коммитом, версиями, артефактом,
+проверками и блокерами. Это часть задания, а не отдельный шаг.
+
+## Вторая итерация после проверки
+
+После успешной проверки живого сайта дай агенту такой промпт:
+
+```text
+Проверка пройдена. Удали старые ненужные копии: прежние установщики,
+манифесты, APK и LFS-объекты прошлых версий, кроме активных каналов и
+последней рабочей копии. Закоммить и запушь результат.
 ```
