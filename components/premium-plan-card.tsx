@@ -70,7 +70,7 @@ export function PremiumPlanCard({
           <p className="download-card-promotion is-placeholder" aria-hidden="true">&nbsp;</p>
         )}
         <ul className="download-card-features premium-features">
-          {[...premiumFeatures, founder ? "One-time payment" : "Renews automatically · Cancel anytime"].map((label) => (
+          {premiumFeatures(founder).map((label) => (
             <li key={label}>
               <span className="feature-check" aria-hidden="true">✓</span>
               {label}

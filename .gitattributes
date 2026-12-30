@@ -1,3 +1,4 @@
 public/updates/v1/*.apk filter=lfs diff=lfs merge=lfs -text
 public/updates/v1/*.exe filter=lfs diff=lfs merge=lfs -text
 public/updates/v1/*.msix filter=lfs diff=lfs merge=lfs -text
+public/updates/v1/*.aab filter=lfs diff=lfs merge=lfs -text

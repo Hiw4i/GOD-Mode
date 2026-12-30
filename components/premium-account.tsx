@@ -452,7 +452,7 @@ function SignedInAccount({
               <div className="flab" id="flab">Founders Edition · {foundersSold}/100 claimed</div>
             </div>
             <ul className="list" id="list">
-              {[...premiumFeatures, isLifetime ? "One-time payment" : "Renews automatically · Cancel anytime"].map((label, i) => (
+              {premiumFeatures(isLifetime).map((label, i) => (
                 <li key={label} style={{ "--i": i } as CSSProperties}>
                   <svg viewBox="0 0 18 18" aria-hidden="true">
                     <path d="M3 9.500 7 13.500 15 4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />

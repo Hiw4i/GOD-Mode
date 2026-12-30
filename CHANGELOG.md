@@ -4,6 +4,15 @@ All notable changes to GOD Mode are documented here. The project follows
 [Semantic Versioning](https://semver.org/) and the structure from
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.4] - 2026-12-30
+
+### Changed
+
+- Show plan-specific Premium rewards: all rewards from level 1 on Lifetime and rewards from the current level on paid plans.
+- Fit large section titles to their column width at every font weight and screen size.
+- Remove the coin address copy note.
+- Update direct downloads to app version 1.0.2 build 3 for Windows Setup and Android APKs.
+
 ## [0.7.3] - 2026-12-24
 
 ### Changed

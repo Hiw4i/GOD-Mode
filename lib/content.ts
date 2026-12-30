@@ -107,14 +107,15 @@ export const freeDownloadPlan: DownloadPlan = {
   ],
 };
 
-export const premiumFeatures = [
+export const premiumFeatures = (lifetime: boolean) => [
   "Weekly & monthly quests",
   "Full Focus History & Statistics",
   "Cruel Stopwatch & unlimited blocked apps",
   "Website blocking on Windows Portable & supported Android builds",
   "Premium music, themes & clock fonts",
   "Navigation customization",
-  "Premium level rewards on paid plans",
+  lifetime ? "All Premium rewards from level 1" : "Premium rewards starting at your current level",
+  lifetime ? "One-time payment" : "Renews automatically · Cancel anytime",
 ] as const;
 
 export const supportMethods: SupportMethod[] = [

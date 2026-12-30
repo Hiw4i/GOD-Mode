@@ -4,10 +4,10 @@
    *_store = Microsoft Store / Google Play page, *_direct = the installer / .apk file itself. */
 const LINKS = {
   windows_store: '',
-  windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.2-setup.exe',
+  windows_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.2-3-setup.exe',
   android_store: '',
-  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.1-arm64-v8a.apk',
-  android_x64: 'https://godmode.zone/updates/v1/god-mode-1.0.1-x86_64.apk'
+  android_direct: 'https://godmode.zone/updates/v1/god-mode-1.0.2-3-arm64-v8a.apk',
+  android_x64: 'https://godmode.zone/updates/v1/god-mode-1.0.2-3-x86_64.apk'
 };
 const ADDR = {
   USDT: '73d8tty76NzLtXSndvL7wxcQBi2Jppx67RFpixKa8ZHr',   /* USDT on the Solana network */
@@ -218,6 +218,9 @@ function setTier(t, animate) {
   if (plan !== 'premium') return;
   const offer = tierOffer();
   const yearly = t === 'year' && offer;
+  $('#levelRewards').textContent = gmT(t === 'lifetime'
+    ? 'All Premium rewards from level 1'
+    : 'Premium rewards starting at your current level');
   /* Yearly shows the monthly equivalent; the note gives the billed total. */
   const price = yearly ? `$${(offer.priceMinor / 1200).toFixed(1)}` : offer?.price ?? '—';
   const per = yearly ? '/ month' : offer?.period ?? '';
@@ -479,7 +482,7 @@ coinEl.addEventListener('click', () => { spinCoin(spinDeg + 360, 1400); sparks(1
 copyB.addEventListener('click', () => {
   const a = ADDR[coin]; if (!a) return;
   const done = () => {
-    copyB.classList.add('done'); copyT.textContent = gmT('Copied'); addrBox.classList.add('ok'); say($('#note2'), `${coin} ${gmT('address copied.')}`);
+    copyB.classList.add('done'); copyT.textContent = gmT('Copied'); addrBox.classList.add('ok'); $('#note2').textContent = '';
     spinCoin(spinDeg + 360, 1300); sparks(16);
     clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyB.classList.remove('done'); copyT.textContent = gmT('Copy'); addrBox.classList.remove('ok'); }, 2000);
   };
@@ -532,10 +535,35 @@ rtEl.addEventListener('pointerdown', e => { rtScrub = rtAng(e); });
 ['pointerleave', 'pointercancel', 'pointerup'].forEach(t => rtEl.addEventListener(t, e => { if (t !== 'pointerup' || e.pointerType === 'touch') rtScrub = null; }));
 rtRender(7.6);
 
+/* big titles: the widest word must stay inside its column, even at the heaviest hover weight */
+const bigTitles = $$('.big');
+const fitCanvas = document.createElement('canvas').getContext('2d');
+function fitBigTitles() {
+  if (!fitCanvas) return;
+  for (const title of bigTitles) {
+    title.style.fontSize = '';
+    const parent = title.parentElement;
+    const pcs = getComputedStyle(parent);
+    const avail = parent.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+    const cs = getComputedStyle(title);
+    const base = parseFloat(cs.fontSize);
+    if (!(avail > 0) || !(base > 0)) continue;
+    fitCanvas.font = `900 ${base}px ${cs.fontFamily}`;
+    const text = title.querySelector('.s')?.textContent ?? title.textContent;
+    const words = text.trim().toUpperCase().split(/\s+/);
+    const widest = Math.max(...words.map(word => fitCanvas.measureText(word).width));
+    const limit = avail * .98;
+    if (widest > limit) title.style.fontSize = `${(base * limit / widest).toFixed(2)}px`;
+  }
+}
+
 if (!motion) {
   $$('#protocols li').forEach(li => li.classList.add('on'));
   $('#meter').textContent = '100%'; $('#barFill').style.width = '100%';
   rtRender(9.7, true);
+  fitBigTitles();
+  document.fonts?.ready.then(fitBigTitles);
+  addEventListener('resize', fitBigTitles);
   $('#goGet').addEventListener('click', e => { e.preventDefault(); $('#get').scrollIntoView(); });
   sectionFromHash()?.scrollIntoView();
   addEventListener('hashchange', () => sectionFromHash()?.scrollIntoView());
@@ -845,6 +873,7 @@ function resize(force) {
   actData.forEach(a => a.rects = null);
   lastP = -1;
   measureHero();
+  fitBigTitles();
 }
 let resizeQueued = 0, resizePending = false;
 addEventListener('resize', () => {
@@ -1292,7 +1321,7 @@ if (lenis) {
 } else {
   scrollTo(0, initialScreen * view.unit);
 }
-document.fonts?.ready.then(() => { measureHero(); actData.forEach(a => a.rects = null); });
+document.fonts?.ready.then(() => { measureHero(); fitBigTitles(); actData.forEach(a => a.rects = null); });
 $$('.mark .l').forEach((el, i) => el.animate([{ transform: 'translateY(18%)' }, { transform: 'none' }], { duration: 1500, delay: 600 + (i % 2) * 60, easing: OUT, fill: 'backwards' }));
 $$('.hero-sub,.hero-cta,.cue').forEach((el, i) => el.animate([{ opacity: 0, translate: '0 20px' }, { opacity: 1, translate: '0 0' }], { duration: 900, delay: 1100 + i * 100, easing: OUT, fill: 'backwards' }));
 requestAnimationFrame(frame);
